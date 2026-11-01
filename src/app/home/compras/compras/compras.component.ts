@@ -99,12 +99,14 @@ export class ComprasComponent implements OnInit {
 
     const state = this.listStateSV.load(ComprasComponent.LIST_STATE_KEY);
     const date = new Date();
+    const currentYear = date.getFullYear();
     this.month = state?.extra?.['month'] ?? date.getMonth() + 1;
-    this.year = state?.extra?.['year'] ?? date.getFullYear();
+    this.year = state?.extra?.['year'] ?? currentYear;
     this.initialState = state;
     this.tableState = state;
 
-    for (let i = 2023; i <= this.year; i++) {
+    //add years to list, from 2023 to current year (siempre incluyendo el año restaurado)
+    for (let i = 2023; i <= Math.max(currentYear, this.year); i++) {
       this.yearList.push(i);
     }
     this.dateForm = this.fb.group({

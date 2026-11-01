@@ -81,14 +81,15 @@ export class ReporteMensualComponent implements OnInit {
   }
   ngOnInit() {
     const date = new Date();
+    const currentYear = date.getFullYear();
     const state = this.listStateSV.load(
       ReporteMensualComponent.LIST_STATE_KEY,
     );
     // Se restaura el período consultado la última vez
     this.month = state?.extra?.['month'] ?? date.getMonth() + 1;
-    this.year = state?.extra?.['year'] ?? date.getFullYear();
-    //add years to list, from 2023 to this year
-    for (let i = 2023; i <= this.year; i++) {
+    this.year = state?.extra?.['year'] ?? currentYear;
+    //add years to list, from 2023 to current year (siempre incluyendo el año restaurado)
+    for (let i = 2023; i <= Math.max(currentYear, this.year); i++) {
       this.yearList.push(i);
     }
 
