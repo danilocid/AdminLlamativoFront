@@ -25,6 +25,7 @@
         <ng-container *ngFor="let notification of notifications">
           <a
             class="dropdown-item"
+            [ngClass]="'notif-' + getColorClass(notification)"
             href="#"
             (click)="onNotificationClick($event, notification)"
             style="cursor: pointer"

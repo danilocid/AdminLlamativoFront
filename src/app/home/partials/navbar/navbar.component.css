@@ -1,0 +1,52 @@
+/* ---------------------------------------------------------------------------
+   Colores de las notificaciones en el dropdown:
+   - Verde  (success): no críticas
+   - Amarillo (warning): más críticas
+   - Rojo   (danger): críticas
+   - Celeste (info): solo nuevas ventas de Mercado Libre
+   --------------------------------------------------------------------------- */
+
+.dropdown-item {
+  border-left: 4px solid transparent;
+}
+
+.dropdown-item.notif-success {
+  border-left-color: #28a745;
+  background-color: rgba(40, 167, 69, 0.1);
+}
+
+.dropdown-item.notif-warning {
+  border-left-color: #ffc107;
+  background-color: rgba(255, 193, 7, 0.15);
+}
+
+.dropdown-item.notif-danger {
+  border-left-color: #dc3545;
+  background-color: rgba(220, 53, 69, 0.1);
+}
+
+.dropdown-item.notif-info {
+  border-left-color: #17a2b8;
+  background-color: rgba(23, 162, 184, 0.1);
+}
+
+/* El ícono del sobre adopta el color de la notificación */
+.dropdown-item.notif-success .fas,
+.dropdown-item.notif-success .far {
+  color: #28a745;
+}
+
+.dropdown-item.notif-warning .fas,
+.dropdown-item.notif-warning .far {
+  color: #e0a800;
+}
+
+.dropdown-item.notif-danger .fas,
+.dropdown-item.notif-danger .far {
+  color: #dc3545;
+}
+
+.dropdown-item.notif-info .fas,
+.dropdown-item.notif-info .far {
+  color: #17a2b8;
+}

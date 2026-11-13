@@ -25,6 +25,83 @@ export class NavbarComponent implements OnInit {
   apiService = new ApiService(this.http);
   notifications: Notification[] = [];
   unReadedNotifications: number = 0;
+
+  /**
+   * TODO: poner en false cuando el backend envíe los datos reales.
+   * Mientras sea true, el dropdown muestra notificaciones dummy con los
+   * 4 colores para validar el estilo sin depender del backend.
+   */
+  readonly USE_DUMMY_NOTIFICATIONS = true;
+
+  /** Datos dummy que cubren los 4 colores (verde, amarillo, rojo, celeste). */
+  private readonly dummyNotifications: Notification[] = [
+    {
+      id: 9001,
+      title: 'Compra registrada exitosamente',
+      description: 'Factura N° 1234 de Proveedor SpA registrada desde el RCV.',
+      readed: false,
+      createdAt: new Date(),
+      url: '/compras',
+      color: 'success',
+    },
+    {
+      id: 9002,
+      title: 'Notificación del sistema',
+      description: 'Listado de precios exportado sin novedades.',
+      readed: true,
+      createdAt: new Date(Date.now() - 3600000),
+      url: '',
+      color: 'success',
+    },
+    {
+      id: 9003,
+      title: 'Producto no publicado',
+      description: 'El producto Zapatillas Running (45) no está publicado.',
+      readed: false,
+      createdAt: new Date(Date.now() - 7200000),
+      url: '/articulos/editar/45',
+      color: 'warning',
+    },
+    {
+      id: 9004,
+      title: 'Stock diferente: Polera Básica',
+      description: 'Mercado Libre tiene 3 unidades y el sistema 5.',
+      readed: false,
+      createdAt: new Date(Date.now() - 10800000),
+      url: '/articulos/editar/12',
+      color: 'warning',
+    },
+    {
+      id: 9005,
+      title: 'Error en scraping RCV',
+      description: 'Error al importar compras del RCV para 11/2026: timeout.',
+      readed: false,
+      createdAt: new Date(Date.now() - 14400000),
+      url: '/compras',
+      color: 'danger',
+    },
+    {
+      id: 9006,
+      title: 'Venta ML vinculada',
+      description:
+        'Envío #123456 - Juan Pérez - $45.990 - Venta #789 - paid',
+      readed: false,
+      createdAt: new Date(Date.now() - 18000000),
+      url: '/ventas/ver/789',
+      color: 'info',
+    },
+    {
+      id: 9007,
+      title: 'Venta ML pendiente',
+      description:
+        'Envío #123457 - María Soto - $29.990 - Sin asociar - preparing',
+      readed: true,
+      createdAt: new Date(Date.now() - 21600000),
+      url: '/mercado-libre/ventas-ml/ver/55',
+      color: 'info',
+    },
+  ];
+
   ngOnInit() {
     this.getNotifications();
   }
@@ -43,6 +120,15 @@ export class NavbarComponent implements OnInit {
   }
 
   getNotifications() {
+    // Modo dummy: solo para validar los colores (ver USE_DUMMY_NOTIFICATIONS)
+    if (this.USE_DUMMY_NOTIFICATIONS) {
+      this.notifications = this.dummyNotifications;
+      this.unReadedNotifications = this.notifications.filter(
+        (x) => !x.readed,
+      ).length;
+      return;
+    }
+
     this.apiService.get(ApiRequest.getNotificaciones).subscribe({
       next: (resp) => {
         this.notifications = resp.data;
@@ -51,6 +137,48 @@ export class NavbarComponent implements OnInit {
         ).length;
       },
     });
+  }
+
+  /**
+   * Color de la notificación (clase Bootstrap):
+   * - info (celeste): exclusivo de las nuevas ventas de Mercado Libre
+   * - danger (rojo): errores críticos
+   * - warning (amarillo): avisos más críticos (stock/precio/publicación)
+   * - success (verde): el resto (no críticas)
+   *
+   * Si el backend envía `color`, se respeta sin clasificar.
+   */
+  getColorClass(notification: Notification): string {
+    if (notification.color) {
+      return notification.color;
+    }
+
+    const title = (notification.title || '').trim().toLowerCase();
+
+    // Celeste: solo nuevas ventas de Mercado Libre
+    if (title.startsWith('venta ml')) {
+      return 'info';
+    }
+
+    // Rojo: críticas
+    if (title.startsWith('error')) {
+      return 'danger';
+    }
+
+    // Amarillo: más críticas
+    const avisos = [
+      'no publicado',
+      'propiedad faltante',
+      'stock diferente',
+      'precio diferente',
+      'no encontrado',
+    ];
+    if (avisos.some((aviso) => title.includes(aviso))) {
+      return 'warning';
+    }
+
+    // Verde: no críticas
+    return 'success';
   }
 
   markAsReaded(notification: Notification) {
@@ -65,6 +193,16 @@ export class NavbarComponent implements OnInit {
 
   onNotificationClick(event: Event, notification: Notification) {
     event.preventDefault();
+
+    // Modo dummy: marcar leída localmente, sin llamar al backend
+    if (this.USE_DUMMY_NOTIFICATIONS) {
+      notification.readed = true;
+      this.unReadedNotifications = this.notifications.filter(
+        (x) => !x.readed,
+      ).length;
+      this.navigateToUrl(notification.url);
+      return;
+    }
 
     // Marcar como leída si no lo está
     if (!notification.readed) {
