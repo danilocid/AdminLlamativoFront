@@ -27,11 +27,12 @@ export class NavbarComponent implements OnInit {
   unReadedNotifications: number = 0;
 
   /**
-   * TODO: poner en false cuando el backend envíe los datos reales.
-   * Mientras sea true, el dropdown muestra notificaciones dummy con los
-   * 4 colores para validar el estilo sin depender del backend.
+   * true → el dropdown muestra notificaciones dummy con los 4 colores
+   * (para validar el estilo sin depender del backend).
+   * false → notificaciones reales del backend: usa su `color` si lo trae,
+   * o las clasifica en el front con getColorClass().
    */
-  readonly USE_DUMMY_NOTIFICATIONS = true;
+  readonly USE_DUMMY_NOTIFICATIONS: boolean = false;
 
   /** Datos dummy que cubren los 4 colores (verde, amarillo, rojo, celeste). */
   private readonly dummyNotifications: Notification[] = [
