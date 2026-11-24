@@ -88,7 +88,13 @@ export class EditarCompraComponent implements OnInit, OnChanges {
         <head>
           <title>Resumen de Compra - ${this.compra?.id}</title>
           <style>
-            body { font-family: Arial, sans-serif; padding: 20px; height: 100vh; margin: 0; position: relative; }
+            /* Márgenes fijos: el resumen siempre cabe en una sola página
+               (A4 y Carta con márgenes por defecto o personalizados) */
+            @page { margin: 10mm; }
+            /* Altura fija en mm con box-sizing: border-box. Antes usaba
+               height: 100vh + padding 20px (content-box): el padding se
+               sumaba fuera de la página y generaba una segunda página. */
+            body { font-family: Arial, sans-serif; padding: 20px; height: 240mm; margin: 0; position: relative; box-sizing: border-box; }
             .summary-container { position: absolute; bottom: 80px; right: 40px; width: 320px; border: 1px solid #ccc; padding: 15px; background: white; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
             .summary-header { text-align: center; margin-bottom: 15px; border-bottom: 2px solid #1a73e8; padding-bottom: 10px; background: #1a73e8; color: white; border-radius: 4px 4px 0 0; margin: -15px -15px 15px -15px; padding: 12px 15px; }
             .summary-header h4 { margin: 0; font-size: 16px; font-weight: bold; }
