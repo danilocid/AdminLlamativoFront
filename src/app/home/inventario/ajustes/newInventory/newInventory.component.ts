@@ -11,6 +11,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Product } from 'src/app/shared/models/product.model';
 import { MovementType } from 'src/app/shared/models/inventory.model';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -95,7 +96,7 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
           return;
         }
         this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
+        this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los tipos de movimiento'), 'error');
       },
     });
   }
@@ -119,7 +120,7 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
+        this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los artículos'), 'error');
       },
     });
   }

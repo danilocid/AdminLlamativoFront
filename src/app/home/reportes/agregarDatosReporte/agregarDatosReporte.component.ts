@@ -5,6 +5,7 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiRequest } from 'src/app/shared/constants';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -81,14 +82,14 @@ export class AgregarDatosReporteComponent implements OnInit {
       this.apiService.post(ApiRequest.getReportData, body).subscribe({
         next: (result: any) => {
           this.spinner.hide();
-          this.as.alertBasic('Exito', result.msg, 'success');
+          this.as.alertBasic('Exito', result.serverResponseMessage, 'success');
           setTimeout(() => {
             this.cerrarModal();
           }, 3000);
         },
         error: (error: any) => {
           console.warn(error);
-          this.as.alertBasic('Error', error.error.msg, 'error');
+          this.as.alertBasic('Error', mensajeDeError(error, 'No se pudieron guardar los datos del reporte'), 'error');
           this.spinner.hide();
         },
       });
@@ -130,7 +131,7 @@ export class AgregarDatosReporteComponent implements OnInit {
         },
         error: (error: any) => {
           console.warn(error);
-          this.as.alertBasic('Error', error.error.msg, 'error');
+          this.as.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los tipos de dato'), 'error');
           this.spinner.hide();
         },
       });

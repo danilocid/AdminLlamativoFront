@@ -4,6 +4,8 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
+import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -74,7 +76,7 @@ export class ListarVentasMlComponent implements OnInit {
     this.syncing = true;
     this.spinner.show();
 
-    this.api.get(ApiRequest.syncSalesMl).subscribe({
+    this.api.get(ApiRequest.syncSalesMl, { context: sinAlertaGlobal() }).subscribe({
       next: (resp: any) => {
         this.spinner.hide();
         this.syncing = false;
@@ -89,9 +91,14 @@ export class ListarVentasMlComponent implements OnInit {
           this.alertSV.alertBasic('Error', resp.serverResponseMessage, 'error');
         }
       },
-      error: () => {
+      error: (error) => {
         this.spinner.hide();
         this.syncing = false;
+        this.alertSV.alertBasic(
+          'Error',
+          mensajeDeError(error, 'No se pudieron sincronizar las ventas'),
+          'error',
+        );
       },
     });
   }

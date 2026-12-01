@@ -11,6 +11,8 @@ import { ApiService } from 'src/app/shared/services/ApiService';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
 import * as pdfMake from 'pdfmake/build/pdfmake';
+import { configurarFuentesPdf } from 'src/app/shared/utils/fuentes-pdf';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -101,7 +103,7 @@ export class VerRecepcionComponent implements OnInit {
       },
       error: (error) => {
         this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
+        this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudo cargar la recepción'), 'error');
       },
     });
   }
@@ -428,17 +430,7 @@ export class VerRecepcionComponent implements OnInit {
       },
     };
 
-    pdfMake.setFonts({
-      Roboto: {
-        normal:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/fonts/Roboto/Roboto-Regular.ttf',
-        bold: 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/fonts/Roboto/Roboto-Medium.ttf',
-        italics:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/fonts/Roboto/Roboto-Italic.ttf',
-        bolditalics:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/fonts/Roboto/Roboto-MediumItalic.ttf',
-      },
-    });
+    configurarFuentesPdf();
     pdfMake.createPdf(docDefinition).open();
   }
 }

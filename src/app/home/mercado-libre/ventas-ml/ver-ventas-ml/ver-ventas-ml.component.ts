@@ -3,7 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiService } from 'src/app/shared/services/ApiService';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { ApiRequest } from 'src/app/shared/constants';
+import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -24,6 +27,7 @@ export class VerVentasMlComponent implements OnInit {
     readonly titleService: Title,
     readonly spinner: NgxSpinnerService,
     readonly api: ApiService,
+    readonly alertSV: AlertService,
   ) {
     this.titleService.setTitle('Detalle Venta ML');
   }
@@ -39,7 +43,9 @@ export class VerVentasMlComponent implements OnInit {
     this.loading = true;
     this.spinner.show();
 
-    this.api.get(`${ApiRequest.getVentaMlById}/${id}`).subscribe({
+    this.api
+      .get(`${ApiRequest.getVentaMlById}/${id}`, { context: sinAlertaGlobal() })
+      .subscribe({
       next: (resp: any) => {
         this.spinner.hide();
         this.loading = false;
@@ -49,9 +55,14 @@ export class VerVentasMlComponent implements OnInit {
           this.router.navigate(['/home/mercado-libre/ventas-ml']);
         }
       },
-      error: () => {
+      error: (error) => {
         this.spinner.hide();
         this.loading = false;
+        this.alertSV.alertBasic(
+          'Error',
+          mensajeDeError(error, 'No se pudo cargar la venta ML'),
+          'error',
+        );
         this.router.navigate(['/home/mercado-libre/ventas-ml']);
       },
     });

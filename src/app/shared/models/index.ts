@@ -1,4 +1,5 @@
 // Centralized exports for all models
+export * from './api-response.model';
 export * from './commun.model';
 export * from './documentType.model';
 export * from './entidad.model';

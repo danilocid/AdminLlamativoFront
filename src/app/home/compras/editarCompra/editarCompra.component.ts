@@ -5,6 +5,10 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiRequest } from 'src/app/shared/constants';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import {
+  esRespuestaDeError,
+  mensajeDeError,
+} from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -145,17 +149,27 @@ export class EditarCompraComponent implements OnInit, OnChanges {
         .post(ApiRequest.updateCompra + '/' + this.compra.id, compra)
         .subscribe({
           next: (resp) => {
-            if (resp.status === 401 || resp.status === 403) {
-              this.as.alertBasic('Error', 'No tienes permisos', 'error');
-            }
             this.spinner.hide();
+            // Backend anterior a v2.0.25: "compra no encontrada" llegaba como 200 con serverResponseCode 400
+            if (esRespuestaDeError(resp)) {
+              this.as.alertBasic(
+                'Error',
+                resp.serverResponseMessage || 'No se pudo actualizar la compra',
+                'error',
+              );
+              return;
+            }
             this.as.alertBasic('Exito', 'Compra actualizada', 'success');
             setTimeout(() => {
               this.cerrarModal();
             }, 2500);
           },
           error: (err) => {
-            this.as.alertBasic('Error', err.error.msg, 'error');
+            this.as.alertBasic(
+              'Error',
+              mensajeDeError(err, 'No se pudo actualizar la compra'),
+              'error',
+            );
             this.spinner.hide();
           },
         });

@@ -5,6 +5,8 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { Product } from 'src/app/shared/models/product.model';
+import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 export interface BulkCountItem {
   product: Product;
@@ -93,7 +95,10 @@ export class ConteoMultipleComponent {
     this.spinner.show();
 
     this.api
-      .get(`${ApiRequest.lookupSku}?sku=${encodeURIComponent(sku)}`)
+      // 404 = SKU no encontrado: lo avisa el componente, no el interceptor
+      .get(`${ApiRequest.lookupSku}?sku=${encodeURIComponent(sku)}`, {
+        context: sinAlertaGlobal(),
+      })
       .subscribe({
         next: (resp: any) => {
           this.spinner.hide();
@@ -111,12 +116,21 @@ export class ConteoMultipleComponent {
             setTimeout(() => this.skuInput?.nativeElement.focus(), 50);
           }
         },
-        error: () => {
+        error: (error) => {
           this.spinner.hide();
           this.searching = false;
+          if (error.status === 404 || error.status === 400) {
+            this.alertSV.alertBasic(
+              'No encontrado',
+              mensajeDeError(error, 'Producto no encontrado.'),
+              'warning',
+            );
+            setTimeout(() => this.skuInput?.nativeElement.focus(), 50);
+            return;
+          }
           this.alertSV.alertBasic(
             'Error',
-            'No se pudo buscar el producto.',
+            mensajeDeError(error, 'No se pudo buscar el producto.'),
             'error',
           );
         },

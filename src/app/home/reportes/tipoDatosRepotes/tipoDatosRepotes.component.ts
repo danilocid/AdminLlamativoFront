@@ -10,6 +10,7 @@ import {
   ListState,
   ListStateService,
 } from 'src/app/shared/services/list-state.service';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -103,7 +104,7 @@ export class TipoDatosRepotesComponent implements OnInit {
       },
       error: (error: any) => {
         console.warn(error);
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
+        this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los tipos de dato'), 'error');
         this.spinner.hide();
       },
     });

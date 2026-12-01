@@ -6,6 +6,8 @@ import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Product } from 'src/app/shared/models/product.model';
+import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -48,7 +50,8 @@ export class ConteoAleatorioComponent implements OnInit {
     this.countForm.reset();
     this.spinner.show();
 
-    this.api.get(ApiRequest.getRandomCount).subscribe({
+    // 404 = no quedan productos por contar: lo avisa el componente, no el interceptor
+    this.api.get(ApiRequest.getRandomCount, { context: sinAlertaGlobal() }).subscribe({
       next: (resp: any) => {
         this.spinner.hide();
         this.loading = false;
@@ -63,12 +66,21 @@ export class ConteoAleatorioComponent implements OnInit {
           );
         }
       },
-      error: () => {
+      error: (error) => {
         this.spinner.hide();
         this.loading = false;
+        this.product = null;
+        if (error.status === 404) {
+          this.alertSV.alertBasic(
+            'Sin productos',
+            mensajeDeError(error, 'No hay productos pendientes de contar'),
+            'info',
+          );
+          return;
+        }
         this.alertSV.alertBasic(
           'Error',
-          'No se pudo obtener el producto',
+          mensajeDeError(error, 'No se pudo obtener el producto'),
           'error',
         );
       },
@@ -109,12 +121,12 @@ export class ConteoAleatorioComponent implements OnInit {
             );
           }
         },
-        error: () => {
+        error: (error) => {
           this.spinner.hide();
           this.submitting = false;
           this.alertSV.alertBasic(
             'Error',
-            'No se pudo registrar el conteo',
+            mensajeDeError(error, 'No se pudo registrar el conteo'),
             'error',
           );
         },

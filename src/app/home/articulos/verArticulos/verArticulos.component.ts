@@ -6,7 +6,7 @@ import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from 'src/app/shared/models/product.model';
-import { PdfGeneratorService } from './pdf-generator.service';
+import { EtiquetasPdfService } from './etiquetas-pdf.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { LabelModalComponent } from '../label-modal/label-modal.component';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
@@ -52,7 +52,7 @@ export class VerArticulosComponent implements OnInit {
     readonly api: ApiService,
     readonly route: ActivatedRoute,
     readonly router: Router,
-    readonly pdfGeneratorService: PdfGeneratorService,
+    readonly etiquetasPdfService: EtiquetasPdfService,
     private modalService: NgbModal,
   ) {
     this.titleService.setTitle('Articulos - Ver');
@@ -99,7 +99,7 @@ export class VerArticulosComponent implements OnInit {
 
     try {
       // Generar PDF con las etiquetas
-      this.pdfGeneratorService.generateSingleLabelPerPagePdf(
+      this.etiquetasPdfService.generateSingleLabelPerPagePdf(
         productName,
         barcodeText,
         quantity,

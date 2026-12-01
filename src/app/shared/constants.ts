@@ -1,4 +1,5 @@
 import { environment } from 'src/environments/environment';
+import { ApiResponse } from './models/api-response.model';
 export const ApiRequest = {
   postLogin: environment.urlBackend + 'auth/login',
   //articulos
@@ -67,8 +68,5 @@ export const ApiRequest = {
   asociarVentaMl: environment.urlBackend + 'mercado-libre/ventas-ml/asociar',
   vincularVentaExistente: environment.urlBackend + 'mercado-libre/ventas-ml/vincular',
 };
-export interface ServerResponse {
-  serverResponseCode: number;
-  data: unknown;
-  serverResponseMessage: string;
-}
+/** @deprecated Usar `ApiResponse<T>` de `shared/models` (mismo formato, con `data` tipado) */
+export type ServerResponse<T = unknown> = ApiResponse<T>;

@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { ProductCart } from 'src/app/shared/models/product.model';
 import { DocumentType } from 'src/app/shared/models/documentType.model';
 import { PaymentMethod } from 'src/app/shared/models/paymentMethod.model';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -62,7 +63,7 @@ export class FinalizaRecepcionComponent implements OnInit {
           return;
         }
         this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
+        this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los tipos de documento'), 'error');
       },
     });
     this.apiService.get(ApiRequest.getMedioPago).subscribe({
@@ -80,7 +81,7 @@ export class FinalizaRecepcionComponent implements OnInit {
           return;
         }
         this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
+        this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los medios de pago'), 'error');
       },
     });
   }
@@ -94,7 +95,7 @@ export class FinalizaRecepcionComponent implements OnInit {
       },
       error: (error) => {
         this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
+        this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los proveedores'), 'error');
       },
     });
   }
@@ -161,7 +162,7 @@ export class FinalizaRecepcionComponent implements OnInit {
             this.spinner.hide();
             this.alertSV.alertBasic(
               'Error al generar la recepcion',
-              error.error.msg,
+              mensajeDeError(error, 'No se pudo generar la recepción'),
               'error',
             );
           },

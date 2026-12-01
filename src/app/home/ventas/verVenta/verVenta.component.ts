@@ -7,6 +7,7 @@ import { Title } from '@angular/platform-browser';
 import { Sale, SaleDetail } from 'src/app/shared/models/sale.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 @Component({
   standalone: false,
   selector: 'app-ver-venta',
@@ -114,7 +115,7 @@ export class VerVentaComponent implements OnInit {
       },
       error: (error) => {
         this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
+        this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudo cargar la venta'), 'error');
       },
     });
   }

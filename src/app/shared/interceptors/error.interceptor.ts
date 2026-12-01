@@ -1,9 +1,25 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import {
+  HttpContext,
+  HttpContextToken,
+  HttpInterceptorFn,
+  HttpErrorResponse,
+} from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AlertService } from '../services/alert.service';
+
+/**
+ * Con `true`, el interceptor no muestra su alerta genérica: la petición la
+ * maneja el propio componente (p. ej. un 404 esperado, como "producto no
+ * encontrado" al escanear un SKU). El 401 se sigue manejando igual.
+ */
+export const OMITIR_ALERTA_GLOBAL = new HttpContextToken<boolean>(() => false);
+
+/** Contexto listo para pasar a `ApiService`: `{ context: sinAlertaGlobal() }` */
+export const sinAlertaGlobal = (): HttpContext =>
+  new HttpContext().set(OMITIR_ALERTA_GLOBAL, true);
 
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
@@ -48,7 +64,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
       }
 
       // Mostrar alerta solo si no es un 401 (ya se maneja con redirect)
-      if (error.status !== 401) {
+      if (error.status !== 401 && !request.context.get(OMITIR_ALERTA_GLOBAL)) {
         alertService.alertBasic('Error', errorMessage, 'error');
       }
 

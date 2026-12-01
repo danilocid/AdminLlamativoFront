@@ -2,6 +2,11 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Product, ProductCart } from 'src/app/shared/models/product.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import {
+  agregarAlCarrito,
+  calcularTotalCarrito,
+  quitarDelCarrito,
+} from './venta.utils';
 
 @Component({
   standalone: false,
@@ -24,31 +29,11 @@ export class CrearComponent implements OnInit {
     this.titleService.setTitle('Agregar venta');
   }
   addProduct(product: ProductCart) {
-    let quantity = product.quantity;
-    if (quantity > product.stock) {
-      quantity = product.stock;
-    }
-    const productCart = this.productsCart.find(
-      (p) => p.id.toString() === product.id.toString()
-    );
-    if (productCart) {
-      if (productCart.quantity + product.quantity <= product.stock) {
-        productCart.quantity += product.quantity;
-      } else {
-        productCart.quantity = product.stock;
-      }
-    } else {
-      this.productsCart.push({
-        ...product,
-        quantity: quantity,
-      });
-    }
+    this.productsCart = agregarAlCarrito(this.productsCart, product);
     this.calcTotal();
   }
   removeProduct(product: ProductCart) {
-    this.productsCart = this.productsCart.filter(
-      (p) => p.id.toString() !== product.id.toString()
-    );
+    this.productsCart = quitarDelCarrito(this.productsCart, product);
     this.calcTotal();
   }
 
@@ -65,10 +50,7 @@ export class CrearComponent implements OnInit {
     );
   }
   calcTotal() {
-    this.total = 0;
-    this.productsCart.forEach((p) => {
-      this.total += (p.venta_neto + p.venta_imp) * p.quantity;
-    });
+    this.total = calcularTotalCarrito(this.productsCart);
   }
 
   changeFunctionalityToPayment() {
@@ -83,10 +65,6 @@ export class CrearComponent implements OnInit {
     }
   }
   canSell() {
-    if (this.productsCart.length > 0) {
-      return true;
-    } else {
-      return false;
-    }
+    return this.productsCart.length > 0;
   }
 }

@@ -6,6 +6,7 @@ import { ApiRequest } from 'src/app/shared/constants';
 import { Notification } from 'src/app/shared/models/notification.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { AuthService } from 'src/app/shared/services/auth.service';
+import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
 
 @Component({
   standalone: false,
@@ -183,12 +184,16 @@ export class NavbarComponent implements OnInit {
   }
 
   markAsReaded(notification: Notification) {
+    // Si ya no existe (404, p. ej. la borró el deduplicador) solo se refresca la lista
     this.apiService
-      .post(ApiRequest.markAsReaded + '/' + notification.id, {})
+      .post(
+        ApiRequest.markAsReaded + '/' + notification.id,
+        {},
+        { context: sinAlertaGlobal() },
+      )
       .subscribe({
-        next: () => {
-          this.getNotifications();
-        },
+        next: () => this.getNotifications(),
+        error: () => this.getNotifications(),
       });
   }
 
@@ -208,10 +213,19 @@ export class NavbarComponent implements OnInit {
     // Marcar como leída si no lo está
     if (!notification.readed) {
       this.apiService
-        .post(ApiRequest.markAsReaded + '/' + notification.id, {})
+        .post(
+          ApiRequest.markAsReaded + '/' + notification.id,
+          {},
+          { context: sinAlertaGlobal() },
+        )
         .subscribe({
           next: () => {
             // Navegar después de marcar como leída
+            this.navigateToUrl(notification.url);
+          },
+          // Si ya no existe (404) igual se navega y se refresca la lista
+          error: () => {
+            this.getNotifications();
             this.navigateToUrl(notification.url);
           },
         });

@@ -8,6 +8,7 @@ import { ApiRequest } from 'src/app/shared/constants';
 import { Product } from 'src/app/shared/models/product.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ApiService } from 'src/app/shared/services/ApiService';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -211,7 +212,7 @@ export class CreateComponent implements OnInit {
         this.spinner.hide();
         this.alertSV.alertBasic(
           'Error',
-          err.error.serverResponseMessage,
+          mensajeDeError(err, 'No se pudo crear el artículo'),
           'error',
         );
       },
@@ -296,7 +297,11 @@ export class CreateComponent implements OnInit {
           },
           error: (err) => {
             this.spinner.hide();
-            this.alertSV.alertBasic('Error', err.error.message, 'error');
+            this.alertSV.alertBasic(
+              'Error',
+              mensajeDeError(err, 'No se pudo editar el artículo'),
+              'error',
+            );
           },
         });
       },

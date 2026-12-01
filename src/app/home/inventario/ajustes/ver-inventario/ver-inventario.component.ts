@@ -10,6 +10,10 @@ import {
   InventoryDetail,
 } from 'src/app/shared/models/inventory.model';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
+import {
+  esRespuestaDeError,
+  mensajeDeError,
+} from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -69,22 +73,41 @@ export class VerInventarioComponent implements OnInit {
       .get(ApiRequest.getAllInventory + '/' + this.idInventario)
       .subscribe({
         next: (resp) => {
-          if (resp.status) {
-            this.spinner.hide();
-            this.alertSV.alertBasic('Error', resp.message, 'error');
-            setTimeout(() => {
-              this.router.navigate(['/inventario/ajustes']);
-            }, 3000);
+          // Backend anterior a v2.0.25: el "no encontrado" llegaba como 200 con serverResponseCode 404
+          if (esRespuestaDeError(resp)) {
+            this.mostrarErrorYVolver(
+              resp.serverResponseMessage ||
+                'No se encontró el ajuste de inventario',
+            );
+            return;
           }
           this.movimiento = resp.data;
           this.articulos = resp.inventoryDetails;
           this.spinner.hide();
         },
         error: (error) => {
+          const mensaje = mensajeDeError(
+            error,
+            'No se pudo cargar el ajuste de inventario',
+          );
+          // Si el ajuste no existe (404) no hay nada que mostrar: volver al listado
+          if (error.status === 404) {
+            this.mostrarErrorYVolver(mensaje);
+            return;
+          }
           this.spinner.hide();
-          this.alertSV.alertBasic('Error', error.error.msg, 'error');
+          this.alertSV.alertBasic('Error', mensaje, 'error');
         },
       });
+  }
+
+  /** Muestra el error y vuelve al listado de ajustes tras 3 segundos */
+  private mostrarErrorYVolver(mensaje: string): void {
+    this.spinner.hide();
+    this.alertSV.alertBasic('Error', mensaje, 'error');
+    setTimeout(() => {
+      this.router.navigate(['/inventario/ajustes']);
+    }, 3000);
   }
 
   /** Vuelve al listado de ajustes conservando el estado (página/orden) */

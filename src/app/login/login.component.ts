@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../shared/services/auth.service';
 import { UtilService } from '../shared/services/util.service';
 import { AlertService } from '../shared/services/alert.service';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -62,7 +63,7 @@ export class LoginComponent implements OnInit {
       },
       (error) => {
         this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
+        this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudo iniciar sesión'), 'error');
       }
     );
   }

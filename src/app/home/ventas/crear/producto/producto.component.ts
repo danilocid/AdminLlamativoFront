@@ -7,6 +7,7 @@ import { ApiRequest } from 'src/app/shared/constants';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Subject, debounceTime } from 'rxjs';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 @Component({
   standalone: false,
   selector: 'app-producto',
@@ -68,7 +69,7 @@ export class ProductoComponent implements OnInit {
         },
         error: (error) => {
           this.spinner.hide();
-          this.alertSV.alertBasic('Error', error.error.msg, 'error');
+          this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los artículos'), 'error');
         },
       });
   }

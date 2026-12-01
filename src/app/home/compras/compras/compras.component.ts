@@ -11,6 +11,7 @@ import {
   ListState,
   ListStateService,
 } from 'src/app/shared/services/list-state.service';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -135,7 +136,7 @@ export class ComprasComponent implements OnInit {
           this.spinner.hide();
           this.alertSV.alertBasic(
             'Error',
-            err.error.msg || 'Error desconocido',
+            mensajeDeError(err, 'Error desconocido'),
             'error',
           );
         },

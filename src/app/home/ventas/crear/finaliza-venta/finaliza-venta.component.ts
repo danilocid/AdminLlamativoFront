@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgxSpinnerService } from 'ngx-spinner';
@@ -10,8 +9,23 @@ import { Router } from '@angular/router';
 import { ProductCart } from 'src/app/shared/models/product.model';
 import { DocumentType } from 'src/app/shared/models/documentType.model';
 import { PaymentMethod } from 'src/app/shared/models/paymentMethod.model';
+import {
+  ApiError,
+  ApiResponse,
+  mensajeDeError,
+} from 'src/app/shared/models/api-response.model';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ExtraSalesCostModalComponent } from '../extra-sales-cost-modal/extra-sales-cost-modal.component';
+import {
+  CostoExtraVenta,
+  CrearVentaPayload,
+  construirVentaPayload,
+} from '../venta.utils';
+
+/** `GET /common/document-types`: además de `data` trae el último folio emitido por tipo */
+type TiposDocumentoResponse = ApiResponse<DocumentType[]> & {
+  lastDocumentType: { documentType: number; lastDocument: number }[];
+};
 
 @Component({
   standalone: false,
@@ -22,16 +36,15 @@ import { ExtraSalesCostModalComponent } from '../extra-sales-cost-modal/extra-sa
 })
 export class FinalizaVentaComponent implements OnInit {
   clientForm: FormGroup;
-  private apiService!: ApiService;
   clients: Entidad[] = [];
   documentTypes: DocumentType[] = [];
   medioDePago: PaymentMethod[] = [];
-  extraCosts: any[] = [];
+  extraCosts: CostoExtraVenta[] = [];
   @Input() productsCart: ProductCart[] = [];
 
   constructor(
     readonly fb: FormBuilder,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly spinner: NgxSpinnerService,
     readonly alertSV: AlertService,
     readonly router: Router,
@@ -51,160 +64,118 @@ export class FinalizaVentaComponent implements OnInit {
 
   changeDocumentType() {
     const documentType = this.clientForm.value.id_tipo_documento;
-    const lastEmited = this.documentTypes.find(
-      (document) => document.id === +documentType,
-    )?.lastEmited;
+    const lastEmited =
+      this.documentTypes.find((document) => document.id === +documentType)
+        ?.lastEmited ?? 0;
     this.clientForm.controls['numero_documento'].setValue(lastEmited + 1);
+  }
+
+  /** Error al cargar datos: 403 vuelve al login (401 ya lo maneja el interceptor) */
+  private manejarErrorDeCarga(error: ApiError) {
+    this.spinner.hide();
+    if (error.status === 403) {
+      this.router.navigate(['/login']);
+      return;
+    }
+    this.alertSV.alertBasic(
+      'Error',
+      mensajeDeError(error, 'No se pudieron cargar los datos'),
+      'error',
+    );
   }
 
   loadData() {
     this.spinner.show();
-    this.apiService = new ApiService(this.http);
 
-    this.apiService.get(ApiRequest.getEntities + '?t=c').subscribe({
-      next: (resp) => {
-        this.clients = resp.data.entities;
-        this.spinner.hide();
-      },
-      error: (error) => {
-        this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
-      },
-    });
+    this.apiService
+      .get<ApiResponse<{ entities: Entidad[] }>>(ApiRequest.getEntities + '?t=c')
+      .subscribe({
+        next: (resp) => {
+          this.clients = resp.data.entities;
+          this.spinner.hide();
+        },
+        error: (error: ApiError) => this.manejarErrorDeCarga(error),
+      });
 
-    this.apiService.get(ApiRequest.getTipoDocumento).subscribe({
-      next: (resp) => {
-        if (resp.status === 401 || resp.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
-        this.documentTypes = resp.data;
-        // get the last emitted number for each document type from lastDocumentType on the response
-        this.documentTypes.forEach((documentType) => {
-          documentType.lastEmited =
-            resp.lastDocumentType.find(
-              (lastDocumentType) =>
-                lastDocumentType.documentType === documentType.id,
-            )?.lastDocument || 0;
-        });
-        this.spinner.hide();
-      },
-      error: (error) => {
-        if (error.status === 401 || error.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
-        this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
-      },
-    });
-    this.apiService.get(ApiRequest.getMedioPago).subscribe({
-      next: (resp) => {
-        if (resp.status === 401 || resp.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
-        this.medioDePago = resp.data;
-        this.spinner.hide();
-      },
-      error: (error) => {
-        if (error.status === 401 || error.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
-        this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.msg, 'error');
-      },
-    });
+    this.apiService
+      .get<TiposDocumentoResponse>(ApiRequest.getTipoDocumento)
+      .subscribe({
+        next: (resp) => {
+          // Último folio emitido de cada tipo de documento (para sugerir el siguiente)
+          this.documentTypes = resp.data.map((documentType) => ({
+            ...documentType,
+            lastEmited:
+              resp.lastDocumentType.find(
+                (last) => last.documentType === documentType.id,
+              )?.lastDocument || 0,
+          }));
+          this.spinner.hide();
+        },
+        error: (error: ApiError) => this.manejarErrorDeCarga(error),
+      });
+
+    this.apiService
+      .get<ApiResponse<PaymentMethod[]>>(ApiRequest.getMedioPago)
+      .subscribe({
+        next: (resp) => {
+          this.medioDePago = resp.data;
+          this.spinner.hide();
+        },
+        error: (error: ApiError) => this.manejarErrorDeCarga(error),
+      });
   }
 
   generarVenta() {
-    this.spinner.show();
+    const form = this.clientForm.value;
 
-    if (!this.clientForm.value.id_cliente) {
-      this.spinner.hide();
+    if (!form.id_cliente) {
       this.alertSV.alertBasic('Aviso', 'Debe seleccionar un cliente', 'info');
       return;
-    } else if (!this.clientForm.value.id_medio_pago) {
-      this.spinner.hide();
+    }
+    if (!form.id_medio_pago) {
       this.alertSV.alertBasic(
         'Aviso',
         'Debe seleccionar un medio de pago',
         'info',
       );
       return;
-    } else if (!this.clientForm.value.id_tipo_documento) {
-      this.spinner.hide();
+    }
+    if (!form.id_tipo_documento) {
       this.alertSV.alertBasic(
         'Aviso',
         'Debe seleccionar un tipo de documento',
         'info',
       );
       return;
-    } else {
-      let monto_neto = 0;
-      let monto_imp = 0;
-      let costo_neto = 0;
-      let costo_imp = 0;
-      //calculo de montos
-      this.productsCart.forEach((element) => {
-        monto_neto += element.venta_neto * element.quantity;
-        monto_imp += element.venta_imp * element.quantity;
-        costo_neto += element.costo_neto * element.quantity;
-        costo_imp += element.costo_imp * element.quantity;
-      });
-      const saleDetail = [];
-      const extraCosts = this.extraCosts.map((extraCost) => {
-        return {
-          id: extraCost.id,
-
-          value: extraCost.value,
-        };
-      });
-      this.productsCart.forEach((element) => {
-        saleDetail.push({
-          articulo: element.id,
-          cantidad: element.quantity,
-          precio_neto: element.venta_neto,
-          precio_imp: element.venta_imp,
-          costo_neto: element.costo_neto,
-          costo_imp: element.costo_imp,
-        });
-      });
-      this.apiService
-        .post(ApiRequest.getSales, {
-          cliente: this.clientForm.value.id_cliente,
-          medio_pago: +this.clientForm.value.id_medio_pago,
-          tipo_documento: +this.clientForm.value.id_tipo_documento,
-          documento: +this.clientForm.value.numero_documento,
-          productos: saleDetail,
-          monto_neto,
-          monto_imp,
-          costo_neto,
-          costo_imp,
-          extraCosts,
-        })
-        .subscribe({
-          next: () => {
-            this.spinner.hide();
-            this.alertSV.alertBasic(
-              'Aviso',
-              'Venta generada correctamente',
-              'success',
-            );
-            this.router.navigate(['/ventas']);
-          },
-          error: (error) => {
-            this.spinner.hide();
-            this.alertSV.alertBasic(
-              'Error al generar la venta',
-              error.error.msg,
-              'error',
-            );
-          },
-        });
     }
-    //this.spinner.show();
+
+    const venta: CrearVentaPayload = construirVentaPayload(
+      form,
+      this.productsCart,
+      this.extraCosts,
+    );
+
+    this.spinner.show();
+    this.apiService.post<ApiResponse>(ApiRequest.getSales, venta).subscribe({
+      next: () => {
+        this.spinner.hide();
+        this.alertSV.alertBasic(
+          'Aviso',
+          'Venta generada correctamente',
+          'success',
+        );
+        this.router.navigate(['/ventas']);
+      },
+      error: (error: ApiError) => {
+        this.spinner.hide();
+        // El backend explica el motivo (sin stock, documento repetido, etc.)
+        this.alertSV.alertBasic(
+          'Error al generar la venta',
+          mensajeDeError(error, 'No se pudo generar la venta'),
+          'error',
+        );
+      },
+    });
   }
 
   showExtraSalesCostModal() {
@@ -221,14 +192,9 @@ export class FinalizaVentaComponent implements OnInit {
     }
 
     modalRef.result.then(
-      (result) => {
+      (result: CostoExtraVenta[] | undefined) => {
         if (result) {
-          try {
-            this.extraCosts = result;
-          } catch (error) {
-            // console.error(error);
-            void error;
-          }
+          this.extraCosts = result;
         }
       },
       () => {

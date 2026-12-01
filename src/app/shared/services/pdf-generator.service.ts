@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as pdfMake from 'pdfmake/build/pdfmake';
+import { configurarFuentesPdf } from 'src/app/shared/utils/fuentes-pdf';
 import {
   ReportDataItem,
   SalesData,
@@ -96,17 +97,7 @@ export class PdfGeneratorService {
       todayDate,
     );
 
-    pdfMake.setFonts({
-      Roboto: {
-        normal:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/fonts/Roboto/Roboto-Regular.ttf',
-        bold: 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/fonts/Roboto/Roboto-Medium.ttf',
-        italics:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/fonts/Roboto/Roboto-Italic.ttf',
-        bolditalics:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/fonts/Roboto/Roboto-MediumItalic.ttf',
-      },
-    });
+    configurarFuentesPdf();
 
     pdfMake.createPdf(docDefinition).open();
   }

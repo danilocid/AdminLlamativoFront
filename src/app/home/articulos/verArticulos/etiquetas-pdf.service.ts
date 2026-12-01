@@ -1,11 +1,32 @@
 import { Injectable } from '@angular/core';
 import * as pdfMake from 'pdfmake/build/pdfmake';
+import { configurarFuentesPdf } from 'src/app/shared/utils/fuentes-pdf';
 import JsBarcode from 'jsbarcode';
+
+/**
+ * Código de barras CODE128 como SVG (vectorial).
+ *
+ * pdfmake lo dibuja como vectores, así las barras quedan nítidas a cualquier
+ * resolución de impresora. Antes se generaba un PNG desde un canvas de baja
+ * resolución que pdfmake estiraba, y al imprimir los bordes salían borrosos.
+ * El número va aparte, como texto del PDF (`displayValue: false`).
+ */
+export function codigoDeBarrasSvg(texto: string, altoBarras: number): string {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  JsBarcode(svg, texto, {
+    format: 'CODE128',
+    height: altoBarras,
+    width: 2,
+    margin: 0,
+    displayValue: false,
+  });
+  return new XMLSerializer().serializeToString(svg);
+}
 
 @Injectable({
   providedIn: 'root',
 })
-export class PdfGeneratorService {
+export class EtiquetasPdfService {
   getBase64ImageFromURL(url: string): Promise<string> {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -50,10 +71,7 @@ export class PdfGeneratorService {
       if (currentRow >= 4) {
         break; // Salimos si excede el número de etiquetas en la página
       }
-      // Generar el código de barras en base64
-      const canvas = document.createElement('canvas');
-      JsBarcode(canvas, barcodeText, { format: 'CODE128', height: 90 });
-      const barcodeImage = canvas.toDataURL('image/png');
+      const barcodeImage = codigoDeBarrasSvg(barcodeText, 90);
 
       labels[currentRow * 4 + currentColumn] = {
         text: productName,
@@ -84,10 +102,15 @@ export class PdfGeneratorService {
                 margin: [0, 0, 0, 5], // Ajustar el margen según sea necesario
               },
               {
-                image: label.barcode,
+                svg: label.barcode,
                 width: labelWidth - 20,
                 alignment: 'center',
-                margin: [0, 0, 0, 0], // Ajustar el margen según sea necesario
+              },
+              {
+                text: barcodeText,
+                alignment: 'center',
+                fontSize: 12,
+                margin: [0, 2, 0, 0],
               },
             ],
             width: labelWidth,
@@ -126,17 +149,7 @@ export class PdfGeneratorService {
         },
       ],
     };
-    pdfMake.setFonts({
-      Roboto: {
-        normal:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-Regular.ttf',
-        bold: 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-Medium.ttf',
-        italics:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-Italic.ttf',
-        bolditalics:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-MediumItalic.ttf',
-      },
-    });
+    configurarFuentesPdf();
     pdfMake.createPdf(docDefinition).download('etiquetas.pdf');
   }
 
@@ -157,18 +170,10 @@ export class PdfGeneratorService {
 
     const pages = [];
 
-    for (let i = 0; i < quantity; i++) {
-      // Generar el código de barras en base64
-      const canvas = document.createElement('canvas');
-      JsBarcode(canvas, barcodeText, {
-        format: 'CODE128',
-        height: 40,
-        width: 2,
-        fontSize: 12,
-        margin: 0,
-      });
-      const barcodeImage = canvas.toDataURL('image/png');
+    // Mismo código en todas las etiquetas: se genera una sola vez
+    const barcodeSvg = codigoDeBarrasSvg(barcodeText, 48);
 
+    for (let i = 0; i < quantity; i++) {
       pages.push({
         width: labelWidth,
         height: labelHeight,
@@ -181,10 +186,16 @@ export class PdfGeneratorService {
             margin: [2, 8, 2, 8],
           },
           {
-            image: barcodeImage,
+            // Vectorial: nítido al imprimir. Solo se fija el ancho para no deformarlo
+            svg: barcodeSvg,
             width: labelWidth - 20,
-            height: 55,
             alignment: 'center',
+          },
+          {
+            text: barcodeText,
+            alignment: 'center',
+            fontSize: 12,
+            margin: [0, 2, 0, 0],
           },
         ],
         // Agrega salto de página excepto en la última etiqueta
@@ -201,17 +212,7 @@ export class PdfGeneratorService {
       },
     };
 
-    pdfMake.setFonts({
-      Roboto: {
-        normal:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-Regular.ttf',
-        bold: 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-Medium.ttf',
-        italics:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-Italic.ttf',
-        bolditalics:
-          'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.66/fonts/Roboto/Roboto-MediumItalic.ttf',
-      },
-    });
+    configurarFuentesPdf();
 
     pdfMake.createPdf(docDefinition).download('etiquetas.pdf');
   }

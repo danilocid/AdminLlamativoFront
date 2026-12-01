@@ -5,6 +5,12 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiRequest } from 'src/app/shared/constants';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import {
+  ApiError,
+  ApiResponse,
+  esRespuestaDeError,
+  mensajeDeError,
+} from 'src/app/shared/models/api-response.model';
 
 @Component({
   standalone: false,
@@ -82,16 +88,30 @@ export class TipoDeDatosFormComponent implements OnInit, OnChanges {
           body
         )
         .subscribe({
-          next: (result: any) => {
-            this.as.alertBasic('Exito', result.msg, 'success');
+          next: (result: ApiResponse) => {
             this.spinner.hide();
+            // Backend anterior a v2.0.25: "no encontrado" llegaba como 200 con serverResponseCode 404
+            if (esRespuestaDeError(result)) {
+              this.as.alertBasic(
+                'Error',
+                result.serverResponseMessage ||
+                  'No se pudo actualizar el tipo de dato',
+                'error',
+              );
+              return;
+            }
+            this.as.alertBasic('Exito', result.serverResponseMessage, 'success');
             setTimeout(() => {
               this.cerrarModal();
             }, 2000);
           },
-          error: (error: any) => {
+          error: (error: ApiError) => {
             console.warn(error);
-            this.as.alertBasic('Error', error.error.msg, 'error');
+            this.as.alertBasic(
+              'Error',
+              mensajeDeError(error, 'No se pudo actualizar el tipo de dato'),
+              'error',
+            );
             this.spinner.hide();
           },
         });
@@ -100,18 +120,18 @@ export class TipoDeDatosFormComponent implements OnInit, OnChanges {
         .post(ApiRequest.getTipoDatosReportes, body)
         .subscribe({
           next: (result: any) => {
-            this.as.alertBasic('Exito', result.msg, 'success');
+            this.as.alertBasic('Exito', result.serverResponseMessage, 'success');
             this.spinner.hide();
             setTimeout(() => {
               this.cerrarModal();
             }, 2000);
           },
-          error: (error: any) => {
+          error: (error: ApiError) => {
             console.warn(error);
             this.as.alertBasic(
               'Error',
-              error.error.serverResponseMessage,
-              'error'
+              mensajeDeError(error, 'No se pudo crear el tipo de dato'),
+              'error',
             );
             this.spinner.hide();
           },
