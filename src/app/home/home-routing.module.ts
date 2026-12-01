@@ -50,13 +50,6 @@ const routes: Routes = [
         (m) => m.ConfiguracionesModule
       ),
   },
-  /*
-  {
-    path: 'google-drive',
-    loadChildren: () =>
-      import('./google-drive/google-drive.module').then((m) => m.GoogleDriveModule),
-  },
-  */
   {
     // captura cualquier ruta que no este definida
     path: '**',

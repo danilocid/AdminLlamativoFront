@@ -66,12 +66,6 @@ export const ApiRequest = {
   getVentaMlById: environment.urlBackend + 'mercado-libre/ventas-ml',
   asociarVentaMl: environment.urlBackend + 'mercado-libre/ventas-ml/asociar',
   vincularVentaExistente: environment.urlBackend + 'mercado-libre/ventas-ml/vincular',
-
-  // Google Drive
-  googleDriveUpload: environment.urlBackend + 'google-drive/upload',
-  googleDriveList: environment.urlBackend + 'google-drive/list',
-  googleDriveFolders: environment.urlBackend + 'google-drive/folders',
-  googleDriveDelete: environment.urlBackend + 'google-drive',
 };
 export interface ServerResponse {
   serverResponseCode: number;
