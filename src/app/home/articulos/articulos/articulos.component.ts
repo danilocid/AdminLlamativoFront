@@ -13,6 +13,8 @@ import {
   ListState,
   ListStateService,
 } from 'src/app/shared/services/list-state.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { abrirModalEtiquetas } from '../label-modal/label-modal.component';
 
 @Component({
   standalone: false,
@@ -85,6 +87,7 @@ export class ArticulosComponent implements OnInit {
     readonly http: HttpClient,
     readonly router: Router,
     readonly listStateSV: ListStateService,
+    private modalService: NgbModal,
   ) {
     this.titleService.setTitle('Articulos');
   }
@@ -185,5 +188,9 @@ export class ArticulosComponent implements OnInit {
 
   onEdit(row: Product): void {
     this.router.navigate(['/articulos/editar', row.id]);
+  }
+
+  onImprimirEtiquetas(row: Product): void {
+    abrirModalEtiquetas(this.modalService, row);
   }
 }

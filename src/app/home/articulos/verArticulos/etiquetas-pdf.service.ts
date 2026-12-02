@@ -23,6 +23,11 @@ export function codigoDeBarrasSvg(texto: string, altoBarras: number): string {
   return new XMLSerializer().serializeToString(svg);
 }
 
+/** Tamaño de la etiqueta individual (una por página), en milímetros. */
+export const ETIQUETA_MM = { ancho: 60, alto: 40 };
+
+const MM_A_PUNTOS = 2.83465;
+
 @Injectable({
   providedIn: 'root',
 })
@@ -154,7 +159,7 @@ export class EtiquetasPdfService {
   }
 
   /**
-   * Genera un PDF donde cada etiqueta es una página de 6x4 cm,
+   * Descarga un PDF donde cada etiqueta es una página de 6x4 cm,
    * mostrando solo el nombre del producto y el código de barras.
    * @param productName Nombre del producto a mostrar en la etiqueta
    * @param barcodeText Código a mostrar en el código de barras
@@ -165,8 +170,36 @@ export class EtiquetasPdfService {
     barcodeText: string,
     quantity: number
   ) {
-    const labelWidth = 6 * 28.3465; // 6 cm a puntos
-    const labelHeight = 4 * 28.3465; // 4 cm a puntos
+    configurarFuentesPdf();
+    pdfMake
+      .createPdf(this.singleLabelDoc(productName, barcodeText, quantity))
+      .download('etiquetas.pdf');
+  }
+
+  /**
+   * El mismo PDF de etiquetas de 6x4 cm, en base64 (sin prefijo `data:`),
+   * para enviarlo a la impresora con QZ Tray.
+   */
+  singleLabelPdfBase64(
+    productName: string,
+    barcodeText: string,
+    quantity: number
+  ): Promise<string> {
+    configurarFuentesPdf();
+    return new Promise((resolve) =>
+      pdfMake
+        .createPdf(this.singleLabelDoc(productName, barcodeText, quantity))
+        .getBase64((data: string) => resolve(data))
+    );
+  }
+
+  private singleLabelDoc(
+    productName: string,
+    barcodeText: string,
+    quantity: number
+  ): any {
+    const labelWidth = ETIQUETA_MM.ancho * MM_A_PUNTOS;
+    const labelHeight = ETIQUETA_MM.alto * MM_A_PUNTOS;
 
     const pages = [];
 
@@ -203,7 +236,7 @@ export class EtiquetasPdfService {
       });
     }
 
-    const docDefinition = {
+    return {
       pageSize: { width: labelWidth, height: labelHeight },
       pageMargins: [0, 0, 0, 0],
       content: pages,
@@ -211,9 +244,5 @@ export class EtiquetasPdfService {
         font: 'Roboto',
       },
     };
-
-    configurarFuentesPdf();
-
-    pdfMake.createPdf(docDefinition).download('etiquetas.pdf');
   }
 }

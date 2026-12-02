@@ -108,6 +108,11 @@
             >
               <i class="fas fa-trash"></i>
             </button>
+            <ng-container
+              *ngIf="extraActions"
+              [ngTemplateOutlet]="extraActions"
+              [ngTemplateOutletContext]="{ $implicit: row }"
+            ></ng-container>
           </td>
         </tr>
         <tr *ngIf="paginatedData.length === 0">

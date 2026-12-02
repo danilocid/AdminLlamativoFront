@@ -85,7 +85,20 @@
           (dataRequest)="onDataRequest($event)"
           (view)="onView($event)"
           (edit)="onEdit($event)"
+          [extraActions]="accionEtiqueta"
         ></app-simple-table>
+
+        <ng-template #accionEtiqueta let-row>
+          <button
+            type="button"
+            class="btn btn-sm btn-secondary ml-1"
+            (click)="onImprimirEtiquetas(row)"
+            [disabled]="!row.cod_barras"
+            [title]="row.cod_barras ? 'Imprimir etiquetas' : 'Sin código de barras'"
+          >
+            <i class="fas fa-barcode"></i>
+          </button>
+        </ng-template>
       </div>
     </div>
   </div>

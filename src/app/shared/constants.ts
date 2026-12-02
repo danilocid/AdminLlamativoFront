@@ -61,6 +61,10 @@ export const ApiRequest = {
   updateSetting: environment.urlBackend + 'settings/',
   testTelegram: environment.urlBackend + 'settings/telegram/test',
 
+  // impresión con QZ Tray (firma de solicitudes)
+  qzCertificado: environment.urlBackend + 'print/certificate',
+  qzFirmar: environment.urlBackend + 'print/sign',
+
   // Mercado Libre
   syncSalesMl: environment.urlBackend + 'mercado-libre/sync-sales',
   getVentasMl: environment.urlBackend + 'mercado-libre/ventas-ml',

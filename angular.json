@@ -30,7 +30,8 @@
               "pdfmake",
               "sweetalert2",
               "jsbarcode",
-              "jquery"
+              "jquery",
+              "qz-tray"
             ],
             "assets": ["src/favicon.ico", "src/assets"],
             "styles": [

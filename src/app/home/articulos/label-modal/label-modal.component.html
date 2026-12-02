@@ -4,23 +4,90 @@
 <!-- Modal -->
 <div class="custom-modal">
   <div class="modal-header">
-    <h5 class="modal-title">🏷️ Generar Etiquetas</h5>
+    <h5 class="modal-title">
+      <i class="fas fa-barcode mr-1"></i> Imprimir etiquetas
+    </h5>
     <button type="button" class="btn-close" (click)="cancel()">×</button>
   </div>
 
   <div class="modal-body">
-    <p><strong>Producto:</strong> {{ producto?.descripcion }}</p>
+    <p class="mb-1"><strong>Producto:</strong> {{ producto?.descripcion }}</p>
+    <p class="mb-3">
+      <strong>Código de barras:</strong>
+      {{ producto?.cod_barras || 'Sin código' }}
+    </p>
 
-    <div class="alert alert-info" role="alert">
-      <i class="fas fa-file-pdf"></i>
-      <strong>Generación de etiquetas</strong>
-      <p class="mb-0">
-        Se generará un archivo PDF con las etiquetas para descargar.
-      </p>
+    @if (!tieneCodigo) {
+      <div class="alert alert-warning" role="alert">
+        <i class="fas fa-exclamation-triangle"></i>
+        El producto no tiene código de barras: no se pueden generar etiquetas.
+      </div>
+    }
+
+    <!-- Estado de QZ Tray -->
+    <div class="qz-estado mb-3">
+      <div class="d-flex align-items-center">
+        <span class="qz-indicador" [ngClass]="estadoQz"></span>
+        <span class="ml-2">
+          @switch (estadoQz) {
+            @case ('conectado') {
+              <i class="fas fa-print"></i> QZ Tray conectado
+            }
+            @case ('conectando') {
+              <i class="fas fa-spinner fa-spin"></i> Conectando con QZ Tray...
+            }
+            @default {
+              <i class="fas fa-plug"></i> QZ Tray no disponible
+            }
+          }
+        </span>
+        @if (estadoQz === 'desconectado') {
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary ml-auto"
+            (click)="conectarQz()"
+            title="Reintentar conexión"
+          >
+            <i class="fas fa-sync-alt"></i> Reintentar
+          </button>
+        }
+      </div>
+
+      @if (estadoQz === 'desconectado') {
+        <small class="text-muted d-block mt-1">
+          Se descargará un PDF. Para imprimir directo, abre QZ Tray en este
+          equipo.
+        </small>
+      }
+
+      @if (estadoQz === 'conectado') {
+        <div class="form-group mt-2 mb-1">
+          <label for="impresora" class="mb-1">Impresora:</label>
+          <select
+            id="impresora"
+            class="form-control form-control-sm"
+            [ngModel]="impresora"
+            (ngModelChange)="cambiarImpresora($event)"
+          >
+            @for (nombre of impresoras; track nombre) {
+              <option [ngValue]="nombre">{{ nombre }}</option>
+            }
+          </select>
+        </div>
+        <small class="text-muted d-block">
+          Tamaño de etiqueta enviado: {{ tamanoEtiqueta.ancho }} × {{ tamanoEtiqueta.alto }} mm
+          @if (detalle?.driver) {
+            · Driver: {{ detalle?.driver }}
+          }
+          @if (detalle?.density) {
+            · {{ detalle?.density }} dpi
+          }
+        </small>
+      }
     </div>
 
-    <form [formGroup]="labelForm">
-      <div class="form-group">
+    <form [formGroup]="labelForm" (ngSubmit)="imprimir()">
+      <div class="form-group mb-0">
         <label for="quantity">Cantidad de etiquetas:</label>
         <input
           type="number"
@@ -28,18 +95,16 @@
           class="form-control"
           formControlName="quantity"
           min="1"
-          max="16"
+          [max]="maxEtiquetas"
         />
-        <small class="form-text">Máximo 16 etiquetas por impresión</small>
-        <div
-          *ngIf="
-            labelForm.get('quantity')?.invalid &&
-            labelForm.get('quantity')?.touched
-          "
-          class="invalid-feedback"
-        >
-          La cantidad debe estar entre 1 y 16
-        </div>
+        @if (
+          labelForm.get('quantity')?.invalid &&
+          labelForm.get('quantity')?.touched
+        ) {
+          <div class="text-danger small mt-1">
+            La cantidad debe estar entre 1 y {{ maxEtiquetas }}
+          </div>
+        }
       </div>
     </form>
   </div>
@@ -52,11 +117,21 @@
     <button
       type="button"
       class="btn btn-primary"
-      (click)="emitPrintLabel()"
-      [disabled]="labelForm.invalid"
+      (click)="imprimir()"
+      [disabled]="
+        labelForm.invalid ||
+        !tieneCodigo ||
+        procesando ||
+        estadoQz === 'conectando'
+      "
     >
-      <i class="fas fa-download"></i>
-      Descargar PDF
+      @if (procesando) {
+        <i class="fas fa-spinner fa-spin"></i> Procesando...
+      } @else if (puedeImprimirQz) {
+        <i class="fas fa-print"></i> Imprimir
+      } @else {
+        <i class="fas fa-file-pdf"></i> Descargar PDF
+      }
     </button>
   </div>
 </div>

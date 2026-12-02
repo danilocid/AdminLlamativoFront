@@ -6,7 +6,8 @@ import {
   OnChanges,
   SimpleChanges,
   OnInit,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  TemplateRef
 } from '@angular/core';
 import { ListState } from 'src/app/shared/services/list-state.service';
 
@@ -55,9 +56,16 @@ export class SimpleTableComponent implements OnChanges, OnInit {
   @Input() showEditButton = true;
   @Input() showDeleteButton = false;
   @Input() rowLink?: (row: any) => string;
+  /** Botones extra en la columna Acciones; recibe la fila como `$implicit` */
+  @Input() extraActions?: TemplateRef<{ $implicit: any }>;
 
   get showActions(): boolean {
-    return this.showViewButton || this.showEditButton || this.showDeleteButton;
+    return (
+      this.showViewButton ||
+      this.showEditButton ||
+      this.showDeleteButton ||
+      !!this.extraActions
+    );
   }
   @Input() emptyMessage = 'No hay datos disponibles';
   @Input() trackByKey = 'id';

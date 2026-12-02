@@ -6,9 +6,8 @@ import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from 'src/app/shared/models/product.model';
-import { EtiquetasPdfService } from './etiquetas-pdf.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { LabelModalComponent } from '../label-modal/label-modal.component';
+import { abrirModalEtiquetas } from '../label-modal/label-modal.component';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
 
 @Component({
@@ -52,7 +51,6 @@ export class VerArticulosComponent implements OnInit {
     readonly api: ApiService,
     readonly route: ActivatedRoute,
     readonly router: Router,
-    readonly etiquetasPdfService: EtiquetasPdfService,
     private modalService: NgbModal,
   ) {
     this.titleService.setTitle('Articulos - Ver');
@@ -70,55 +68,7 @@ export class VerArticulosComponent implements OnInit {
   }
 
   openLabelModal() {
-    const modalRef = this.modalService.open(LabelModalComponent, {
-      centered: true,
-      backdrop: false,
-      keyboard: false,
-      size: 'md',
-      windowClass: 'custom-modal-window no-animation',
-    });
-
-    modalRef.componentInstance.producto = this.producto;
-
-    modalRef.result.then(
-      (result) => {
-        if (result) {
-          this.generateLabel(result);
-        }
-      },
-      () => {
-        // Modal dismissed - no action needed
-      },
-    );
-  }
-
-  async generateLabel(formData: any) {
-    const quantity = formData.quantity;
-    const productName = this.producto.descripcion;
-    const barcodeText = this.producto.cod_barras;
-
-    try {
-      // Generar PDF con las etiquetas
-      this.etiquetasPdfService.generateSingleLabelPerPagePdf(
-        productName,
-        barcodeText,
-        quantity,
-      );
-
-      this.alertSV.alertBasic(
-        'Etiquetas generadas',
-        `Se generó un PDF con ${quantity} etiqueta(s) para ${productName}`,
-        'success',
-      );
-    } catch (error) {
-      console.error('❌ Error al generar etiquetas:', error);
-
-      this.alertSV.alertBasic(
-        'Error al generar etiquetas',
-        `Error: ${error.message || 'Error desconocido'}`,
-        'error',
-      );
-    }
+    abrirModalEtiquetas(this.modalService, this.producto);
   }
 
   private getProductMovements() {
