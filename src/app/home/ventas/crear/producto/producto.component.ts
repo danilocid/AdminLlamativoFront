@@ -8,6 +8,7 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Subject, debounceTime } from 'rxjs';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { esCantidadValida, separarIva } from '../venta.utils';
 @Component({
   standalone: false,
   selector: 'app-producto',
@@ -39,8 +40,8 @@ export class ProductoComponent implements OnInit {
     this.productForm = this.fb.group({
       // eslint-disable-next-line no-sparse-arrays
       id: [, Validators.required],
-      quantity: [1, Validators.required],
-      price: [0, Validators.required],
+      quantity: [1, [Validators.required, Validators.min(1)]],
+      price: [0, [Validators.required, Validators.min(0)]],
     });
     if (this.type === 'venta') {
       this.stock = true;
@@ -78,53 +79,72 @@ export class ProductoComponent implements OnInit {
   }
 
   addProduct() {
-    if (this.type === 'venta') {
-      if (this.productTmp) {
-        let quantity = this.productForm.value.quantity;
-        if (quantity > this.productTmp.stock) {
-          quantity = this.productTmp.stock;
-        }
-        //get the price with tax, from the form, and split it on two variables, netSale and taxSale (taxSale = 19% of price)
-        const price = this.productForm.value.price;
-        const taxSale = price * 0.19;
-        const netSale = price - taxSale;
-
-        const productCart = {
-          ...this.productTmp,
-          venta_neto: netSale,
-          venta_imp: taxSale,
-          quantity: quantity,
-        };
-        this.productChange.emit(productCart);
-      }
-    } else {
-      if (this.productTmp) {
-        const quantity = this.productForm.value.quantity;
-        //get the price with tax, from the form, and split it on two variables, netSale and taxSale (taxSale = 19% of price)
-        const price = this.productForm.value.price;
-        const netCost = price / 1.19;
-        const taxCost = price - netCost;
-
-        const productCart = {
-          ...this.productTmp,
-          costo_neto: netCost,
-          costo_imp: taxCost,
-          quantity: quantity,
-        };
-        this.productChange.emit(productCart);
-      }
+    if (!this.productTmp) {
+      return;
     }
+
+    let quantity = this.productForm.value.quantity;
+    if (!esCantidadValida(quantity)) {
+      this.alertSV.alertBasic(
+        'Aviso',
+        'La cantidad debe ser un número entero mayor o igual a 1',
+        'info',
+      );
+      return;
+    }
+
+    const price = this.productForm.value.price;
+    if (typeof price !== 'number' || price < 0) {
+      this.alertSV.alertBasic(
+        'Aviso',
+        'El precio debe ser un número mayor o igual a 0',
+        'info',
+      );
+      return;
+    }
+
+    // El precio del formulario incluye IVA: se separa en neto + impuesto
+    const { neto, impuesto } = separarIva(price);
+
+    if (this.type === 'venta') {
+      if (quantity > this.productTmp.stock) {
+        quantity = this.productTmp.stock;
+      }
+      if (quantity < 1) {
+        this.alertSV.alertBasic('Aviso', 'El producto no tiene stock', 'info');
+        return;
+      }
+
+      this.productChange.emit({
+        ...this.productTmp,
+        venta_neto: neto,
+        venta_imp: impuesto,
+        quantity: quantity,
+      });
+    } else {
+      this.productChange.emit({
+        ...this.productTmp,
+        costo_neto: neto,
+        costo_imp: impuesto,
+        quantity: quantity,
+      });
+    }
+
+    // Limpiar el producto elegido: si no, se podría volver a agregar
+    // con precio 0 después de resetear el formulario
+    this.productTmp = null;
     this.productForm.controls['quantity'].setValue(1);
-    this.productForm.controls['id'].setValue('Buscar producto');
+    this.productForm.controls['id'].setValue(null);
     this.productForm.controls['price'].setValue(0);
   }
   onChangeProduct() {
-    this.productTmp = {
-      ...this.products.find(
-        (product) => product.id === this.productForm.value.id,
-      ),
-      quantity: this.productForm.value.quantity,
-    };
+    const seleccionado = this.products.find(
+      (product) => product.id === this.productForm.value.id,
+    );
+    // Si se limpió el selector no queda ningún producto elegido
+    this.productTmp = seleccionado
+      ? { ...seleccionado, quantity: this.productForm.value.quantity }
+      : null;
 
     if (this.productTmp) {
       if (this.type === 'venta') {

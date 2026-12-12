@@ -4,7 +4,9 @@ import {
   agregarAlCarrito,
   calcularTotalCarrito,
   construirVentaPayload,
+  esCantidadValida,
   quitarDelCarrito,
+  separarIva,
 } from './venta.utils';
 
 /** Producto de carrito con valores por defecto, sobreescribibles */
@@ -169,6 +171,48 @@ describe('venta.utils', () => {
       ]);
 
       expect(payload.extraCosts).toEqual([{ id: 4, value: 3500 }]);
+    });
+  });
+
+  describe('separarIva', () => {
+    it('separa un precio con IVA en neto + 19% de impuesto', () => {
+      expect(separarIva(11900)).toEqual({ neto: 10000, impuesto: 1900 });
+      expect(separarIva(2380)).toEqual({ neto: 2000, impuesto: 380 });
+    });
+
+    it('devuelve pesos enteros que suman exactamente el precio', () => {
+      for (const precio of [999, 1, 25990, 13457, 100001]) {
+        const { neto, impuesto } = separarIva(precio);
+        expect(Number.isInteger(neto)).toBeTrue();
+        expect(Number.isInteger(impuesto)).toBeTrue();
+        expect(neto + impuesto).toBe(precio);
+      }
+    });
+
+    it('redondea el neto al peso más cercano', () => {
+      // 999 / 1,19 = 839,49...
+      expect(separarIva(999)).toEqual({ neto: 839, impuesto: 160 });
+    });
+
+    it('redondea un precio con decimales antes de separar', () => {
+      expect(separarIva(11899.6)).toEqual({ neto: 10000, impuesto: 1900 });
+    });
+
+    it('devuelve ceros para un precio 0', () => {
+      expect(separarIva(0)).toEqual({ neto: 0, impuesto: 0 });
+    });
+  });
+
+  describe('esCantidadValida', () => {
+    it('acepta enteros desde 1', () => {
+      expect(esCantidadValida(1)).toBeTrue();
+      expect(esCantidadValida(25)).toBeTrue();
+    });
+
+    it('rechaza cero, negativos, decimales y valores no numéricos', () => {
+      for (const valor of [0, -2, 1.5, null, undefined, '3', NaN]) {
+        expect(esCantidadValida(valor)).withContext(String(valor)).toBeFalse();
+      }
     });
   });
 });

@@ -40,6 +40,28 @@ export interface CrearVentaPayload {
   extraCosts: CostoExtraVenta[];
 }
 
+/** Tasa de IVA en Chile */
+export const TASA_IVA = 0.19;
+
+/**
+ * Separa un precio con IVA incluido en neto e impuesto, en pesos enteros.
+ * El neto es `precio / 1,19` redondeado y el impuesto es la diferencia, así
+ * que siempre suman exactamente el precio. Ej.: 11.900 → 10.000 + 1.900.
+ */
+export function separarIva(precioConIva: number): {
+  neto: number;
+  impuesto: number;
+} {
+  const total = Math.round(precioConIva);
+  const neto = Math.round(total / (1 + TASA_IVA));
+  return { neto, impuesto: total - neto };
+}
+
+/** Cantidad válida para agregar al carrito: entero de al menos 1 */
+export function esCantidadValida(cantidad: unknown): cantidad is number {
+  return Number.isInteger(cantidad) && (cantidad as number) >= 1;
+}
+
 /** Total con impuesto del carrito: suma de (neto + impuesto) * cantidad */
 export function calcularTotalCarrito(carrito: ProductCart[]): number {
   return carrito.reduce(
