@@ -25,6 +25,8 @@ export class FinalizaRecepcionComponent implements OnInit {
   clients: Entidad[] = [];
   documentTypes: DocumentType[] = [];
   medioDePago: PaymentMethod[] = [];
+  /** true mientras se envía la recepción: evita guardarla dos veces */
+  guardando = false;
 
   @Input() productsCart: ProductCart[] = [];
 
@@ -101,8 +103,12 @@ export class FinalizaRecepcionComponent implements OnInit {
   }
 
   generarVenta() {
-    if (this.clientForm.value.id_cliente === 'Buscar cliente') {
-      this.alertSV.alertBasic('Aviso', 'Debe seleccionar un cliente', 'info');
+    if (this.guardando) {
+      return;
+    }
+    const proveedor = this.clientForm.value.id_cliente;
+    if (!proveedor || proveedor === 'Buscar proveedor') {
+      this.alertSV.alertBasic('Aviso', 'Debe seleccionar un proveedor', 'info');
       return;
     } else if (this.clientForm.value.id_medio_pago === 'Medio de pago') {
       this.alertSV.alertBasic(
@@ -137,6 +143,8 @@ export class FinalizaRecepcionComponent implements OnInit {
           costo_imp: Math.round(element.costo_imp),
         });
       });
+      this.guardando = true;
+      this.spinner.show();
       this.apiService
         .post(ApiRequest.getRecepciones, {
           rut: this.clientForm.value.id_cliente,
@@ -156,9 +164,12 @@ export class FinalizaRecepcionComponent implements OnInit {
               'Recepcion generada correctamente',
               'success',
             );
-            //this.router.navigate(['/recepciones']);
+            // `guardando` queda en true: la recepción ya existe y se sale de
+            // la pantalla, así que no se puede volver a enviar
+            this.router.navigate(['/inventario/recepciones']);
           },
           error: (error) => {
+            this.guardando = false;
             this.spinner.hide();
             this.alertSV.alertBasic(
               'Error al generar la recepcion',
@@ -168,6 +179,5 @@ export class FinalizaRecepcionComponent implements OnInit {
           },
         });
     }
-    //this.spinner.show();
   }
 }

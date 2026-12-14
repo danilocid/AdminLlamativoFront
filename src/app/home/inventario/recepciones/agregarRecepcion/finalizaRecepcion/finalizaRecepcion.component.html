@@ -62,7 +62,11 @@
 
         <!-- Pay button -->
         <div class="col">
-          <button class="btn btn-outline-primary" type="submit">
+          <button
+            class="btn btn-outline-primary"
+            type="submit"
+            [disabled]="guardando"
+          >
             Generar recepcion <i class="far fa-check-circle"></i>
           </button>
         </div>

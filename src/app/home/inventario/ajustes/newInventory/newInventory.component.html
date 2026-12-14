@@ -186,7 +186,9 @@
                       </div>
                       <div class="modal-footer">
                         <button
+                          type="button"
                           class="btn btn-primary"
+                          [disabled]="guardando"
                           (click)="saveInventory()"
                         >
                           Guardar

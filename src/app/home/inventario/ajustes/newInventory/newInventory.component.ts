@@ -12,6 +12,7 @@ import { Product } from 'src/app/shared/models/product.model';
 import { MovementType } from 'src/app/shared/models/inventory.model';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { esCantidadValida } from 'src/app/home/ventas/crear/venta.utils';
 
 @Component({
   standalone: false,
@@ -46,14 +47,10 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
     { key: 'salidas', label: 'Salidas', sortable: true, type: 'number' },
   ];
 
-  newProduct: ProductInventory = {
-    id: 0,
-    entradas: 0,
-    salidas: 0,
-    costo_neto: 0,
-    costo_imp: 0,
-    descripcion: '',
-  };
+  /** Producto elegido en el buscador; null hasta elegir uno o tras agregarlo */
+  newProduct: ProductInventory | null = null;
+  /** true mientras se envía el ajuste: evita guardarlo dos veces */
+  guardando = false;
   searchTerm: Subject<string> = new Subject<string>();
 
   constructor(
@@ -72,9 +69,9 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.getProducts('');
     this.productForm = this.fb.group({
-      id: ['Buscar producto', [Validators.required]],
+      id: [null, [Validators.required]],
       type: ['1', [Validators.required]],
-      quantity: [1, [Validators.required]],
+      quantity: [1, [Validators.required, Validators.min(1)]],
     });
     this.movementForm = this.fb.group({
       movementType: [4, [Validators.required]],
@@ -125,6 +122,9 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
     });
   }
   saveInventory() {
+    if (this.guardando) {
+      return;
+    }
     if (this.productsInventory.length === 0) {
       this.alertSV.alertBasic(
         'Error',
@@ -157,7 +157,8 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
       costo_imp,
     };
 
-    this.spinner.hide();
+    this.guardando = true;
+    this.spinner.show();
     this.api.post(ApiRequest.getAllInventory, body).subscribe({
       next: (resp) => {
         if (resp.status === 401 || resp.status === 403) {
@@ -166,86 +167,70 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
         }
         this.spinner.hide();
         this.alertSV.alertBasic('Exito', 'Ajuste creado', 'success');
+        // `guardando` queda en true hasta recargar: el ajuste ya existe
         setTimeout(() => {
           window.location.reload();
         }, 2000);
       },
       error: (error) => {
+        this.guardando = false;
         if (error.status === 401 || error.status === 403) {
           this.router.navigate(['/login']);
           return;
         }
         this.spinner.hide();
-        this.alertSV.alertBasic('Error', error.error.message, 'error');
+        this.alertSV.alertBasic(
+          'Error',
+          mensajeDeError(error, 'No se pudo guardar el ajuste'),
+          'error',
+        );
       },
     });
   }
 
   addCount() {
-    if (this.productForm.invalid) {
-      this.productForm.markAllAsTouched();
+    const producto = this.newProduct;
+    if (!producto || this.productForm.value.id == null) {
+      this.alertSV.alertBasic('Aviso', 'Debe seleccionar un producto', 'info');
+      return;
+    }
+    const cantidad = Number(this.productForm.value.quantity);
+    if (!esCantidadValida(cantidad)) {
       this.alertSV.alertBasic(
-        'Error',
-        'Todos los campos son obligatorios',
-        'warning',
+        'Aviso',
+        'La cantidad debe ser un número entero mayor o igual a 1',
+        'info',
       );
       return;
-    } else {
-      //add to array
-
-      //if product exist in array
-      if (
-        this.productsInventory.find(
-          (x) => x.id.toString() === this.productForm.value.id.toString(),
-        )
-      ) {
-        //if type is 1
-        if (this.productForm.value.type === '1') {
-          this.productsInventory.find(
-            (x) => x.id.toString() === this.productForm.value.id.toString(),
-          ).entradas =
-            this.productsInventory.find(
-              (x) => x.id.toString() === this.productForm.value.id.toString(),
-            ).entradas + this.productForm.value.quantity;
-          this.productsInventory.find(
-            (x) => x.id.toString() === this.productForm.value.id.toString(),
-          ).salidas = 0;
-        } else {
-          this.productsInventory.find(
-            (x) => x.id.toString() === this.productForm.value.id.toString(),
-          ).salidas =
-            this.productsInventory.find(
-              (x) => x.id.toString() === this.productForm.value.id.toString(),
-            ).salidas + this.productForm.value.quantity;
-          this.productsInventory.find(
-            (x) => x.id.toString() === this.productForm.value.id.toString(),
-          ).entradas = 0;
-        }
-        this.productsInventory = [...this.productsInventory];
-        return;
-      } else {
-        this.productsInventory.push({
-          id: this.newProduct.id,
-
-          costo_neto: this.newProduct.costo_neto,
-          costo_imp: this.newProduct.costo_imp,
-          descripcion: this.newProduct.descripcion,
-          entradas:
-            this.productForm.value.type === '1'
-              ? this.productForm.value.quantity
-              : 0,
-          salidas:
-            this.productForm.value.type === '2'
-              ? this.productForm.value.quantity
-              : 0,
-        });
-
-        this.productsInventory = [...this.productsInventory];
-      }
     }
-    this.productForm.controls['id'].setValue('Buscar producto');
-    this.productForm.controls['type'].setValue('1');
-    this.productForm.controls['quantity'].setValue(1);
+    const esEntrada = this.productForm.value.type === '1';
+
+    const existente = this.productsInventory.find((x) => x.id === producto.id);
+    if (existente) {
+      // Un producto lleva solo entradas o solo salidas: el tipo nuevo manda
+      if (esEntrada) {
+        existente.entradas += cantidad;
+        existente.salidas = 0;
+      } else {
+        existente.salidas += cantidad;
+        existente.entradas = 0;
+      }
+    } else {
+      this.productsInventory.push({
+        id: producto.id,
+        costo_neto: producto.costo_neto,
+        costo_imp: producto.costo_imp,
+        descripcion: producto.descripcion,
+        entradas: esEntrada ? cantidad : 0,
+        salidas: esEntrada ? 0 : cantidad,
+      });
+    }
+    this.productsInventory = [...this.productsInventory];
+
+    // Se limpia el producto elegido: un segundo clic en "Guardar" ya no lo
+    // vuelve a agregar
+    this.newProduct = null;
+    this.productForm.reset({ id: null, type: '1', quantity: 1 });
   }
   isValidField(field: string) {
     return (
@@ -263,26 +248,18 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
   }
 
   onChangeProduct() {
-    this.newProduct = {
-      id: +this.productForm.value.id,
-
-      costo_neto: this.products.find(
-        (x) => x.id.toString() === this.productForm.value.id.toString(),
-      )?.costo_neto,
-      costo_imp: this.products.find(
-        (x) => x.id.toString() === this.productForm.value.id.toString(),
-      )?.costo_imp,
-      descripcion: this.products.find(
-        (x) => x.id.toString() === this.productForm.value.id.toString(),
-      )?.descripcion,
-      entradas:
-        this.productForm.value.type === '1'
-          ? this.productForm.value.quantity
-          : 0,
-      salidas:
-        this.productForm.value.type === '2'
-          ? this.productForm.value.quantity
-          : 0,
-    };
+    const id = this.productForm.value.id;
+    const producto =
+      id == null ? undefined : this.products.find((x) => x.id === +id);
+    this.newProduct = producto
+      ? {
+          id: producto.id,
+          costo_neto: producto.costo_neto,
+          costo_imp: producto.costo_imp,
+          descripcion: producto.descripcion,
+          entradas: 0,
+          salidas: 0,
+        }
+      : null;
   }
 }
