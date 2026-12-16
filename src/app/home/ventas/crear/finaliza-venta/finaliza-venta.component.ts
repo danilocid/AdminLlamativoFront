@@ -35,7 +35,7 @@ type TiposDocumentoResponse = ApiResponse<DocumentType[]> & {
   styleUrls: ['./finaliza-venta.component.css'],
 })
 export class FinalizaVentaComponent implements OnInit {
-  clientForm: FormGroup;
+  clientForm!: FormGroup;
   clients: Entidad[] = [];
   documentTypes: DocumentType[] = [];
   medioDePago: PaymentMethod[] = [];

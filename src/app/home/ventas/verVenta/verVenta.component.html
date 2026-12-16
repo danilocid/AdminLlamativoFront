@@ -128,7 +128,7 @@
         >
           @for (item of venta.extraCosts; track $index) {
             <div class="col">
-              {{ item.costo_extra.name }}: ${{ item.monto | number }}
+              {{ item.costo_extra?.name }}: ${{ item.monto | number }}
             </div>
           }
         </div>

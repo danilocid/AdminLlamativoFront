@@ -8,10 +8,7 @@ describe('configurarFuentesPdf', () => {
 
     configurarFuentesPdf();
 
-    const fuentes = setFonts.calls.mostRecent().args[0] as Record<
-      string,
-      Record<string, string>
-    >;
+    const fuentes = setFonts.calls.mostRecent().args[0];
     const urls = Object.values(fuentes['Roboto']);
 
     expect(urls.length).toBe(4);

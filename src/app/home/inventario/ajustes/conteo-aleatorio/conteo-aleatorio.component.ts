@@ -20,7 +20,7 @@ export class ConteoAleatorioComponent implements OnInit {
   product: Product | null = null;
   loading = false;
   submitting = false;
-  countForm: FormGroup;
+  countForm!: FormGroup;
   lastResult: {
     adjustmentCreated: boolean;
     diff: number;

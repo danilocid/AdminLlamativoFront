@@ -22,8 +22,8 @@ import { Commune } from 'src/app/shared/models/commun.model';
 })
 export class CreateComponent implements OnInit {
   private apiService!: ApiService;
-  clientForm: FormGroup;
-  rutCliente = '';
+  clientForm!: FormGroup;
+  rutCliente: string | null = null;
   cliente: Entidad = {} as Entidad;
   title = '';
   regions: Region[] = [];

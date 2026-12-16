@@ -18,7 +18,7 @@ import { TableColumn } from 'src/app/shared/components/simple-table/simple-table
   styleUrls: [],
 })
 export class VerArticulosComponent implements OnInit {
-  idProducto = '';
+  idProducto: string | null = null;
   producto: Product = {} as Product;
   movimientos: any[] = [];
   date = new Date();

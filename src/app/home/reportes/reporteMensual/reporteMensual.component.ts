@@ -29,9 +29,9 @@ export class ReporteMensualComponent implements OnInit {
   /** Clave en localStorage donde se guarda el período seleccionado */
   static readonly LIST_STATE_KEY = 'reporte-mensual';
 
-  dateForm: FormGroup;
-  month: number;
-  year: number;
+  dateForm!: FormGroup;
+  month!: number;
+  year!: number;
   data: ReportDataItem[] = [];
   compras: any[] = [];
   haveData = false;

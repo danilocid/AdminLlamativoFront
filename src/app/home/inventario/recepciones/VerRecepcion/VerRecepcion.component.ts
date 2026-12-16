@@ -22,7 +22,7 @@ import { mensajeDeError } from 'src/app/shared/models/api-response.model';
   styleUrls: ['./VerRecepcion.component.css'],
 })
 export class VerRecepcionComponent implements OnInit {
-  idRecepcion = '';
+  idRecepcion: string | null = null;
   dataRecepcion: Reception = {
     id: 0,
     costo_neto: 0,
@@ -97,8 +97,11 @@ export class VerRecepcionComponent implements OnInit {
   getRecepcionData() {
     this.api.get(ApiRequest.getRecepciones + '/' + this.idRecepcion).subscribe({
       next: (resp) => {
-        this.dataRecepcion = resp.reception;
-        this.productsRecepcion = resp.details;
+        // Formato estándar `{ data: { reception, details } }`; se acepta el
+        // anterior (sin `data`) mientras el backend nuevo se despliega
+        const datos = resp.data ?? resp;
+        this.dataRecepcion = datos.reception;
+        this.productsRecepcion = datos.details;
         this.spinner.hide();
       },
       error: (error) => {

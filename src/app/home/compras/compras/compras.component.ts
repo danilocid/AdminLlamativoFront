@@ -27,8 +27,8 @@ export class ComprasComponent implements OnInit {
   compra: any;
   month: any;
   year: any;
-  yearList = [];
-  dateForm: FormGroup;
+  yearList: number[] = [];
+  dateForm!: FormGroup;
   showModal = false;
   showModalCrear = false;
   showModalImport = false;

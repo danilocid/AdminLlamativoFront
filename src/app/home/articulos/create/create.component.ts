@@ -19,8 +19,8 @@ import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 })
 export class CreateComponent implements OnInit {
   private apiService!: ApiService;
-  productForm: FormGroup;
-  idProducto = '';
+  productForm!: FormGroup;
+  idProducto: string | null = null;
   producto: Product = {} as Product;
   title = '';
   constructor(
@@ -228,7 +228,7 @@ export class CreateComponent implements OnInit {
       () => {
         this.spinner.show();
         const product = {
-          id: +this.idProducto,
+          id: Number(this.idProducto),
           cod_interno: this.productForm.controls['internalCode'].value,
           cod_barras: this.productForm.controls['barCode'].value,
           descripcion: this.productForm.controls['description'].value,

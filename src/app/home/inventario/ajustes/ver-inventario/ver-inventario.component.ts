@@ -23,7 +23,7 @@ import {
   styleUrls: [],
 })
 export class VerInventarioComponent implements OnInit {
-  idInventario = '';
+  idInventario: string | null = null;
   movimiento: Inventory = {
     id: 0,
     costo_neto: 0,

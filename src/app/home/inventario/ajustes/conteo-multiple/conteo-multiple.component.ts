@@ -21,7 +21,7 @@ export interface BulkCountItem {
   styleUrls: [],
 })
 export class ConteoMultipleComponent {
-  @ViewChild('skuInput') skuInput: ElementRef<HTMLInputElement>;
+  @ViewChild('skuInput') skuInput!: ElementRef<HTMLInputElement>;
 
   items: BulkCountItem[] = [];
   skuValue = '';

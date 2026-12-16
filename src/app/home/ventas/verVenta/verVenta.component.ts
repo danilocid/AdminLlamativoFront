@@ -15,7 +15,7 @@ import { mensajeDeError } from 'src/app/shared/models/api-response.model';
   templateUrl: './verVenta.component.html',
 })
 export class VerVentaComponent implements OnInit {
-  venta: Sale;
+  venta!: Sale;
   detalleVenta: SaleDetail[] = [];
   date = new Date();
   idVenta: any;
@@ -122,7 +122,7 @@ export class VerVentaComponent implements OnInit {
 
   getTotalExtraCosts() {
     return this.venta.extraCosts.reduce((acc, extraCost) => {
-      return acc + extraCost.monto;
+      return acc + (extraCost.monto ?? 0);
     }, 0);
   }
 

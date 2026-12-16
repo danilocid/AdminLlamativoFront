@@ -26,8 +26,8 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
   products: Product[] = [];
   movementTypes: MovementType[] = [];
   date = new Date();
-  productForm: FormGroup;
-  movementForm: FormGroup;
+  productForm!: FormGroup;
+  movementForm!: FormGroup;
 
   columns: TableColumn[] = [
     { key: 'id', label: 'Id', sortable: true },

@@ -20,7 +20,7 @@ import { mensajeDeError } from 'src/app/shared/models/api-response.model';
   styleUrls: ['./finalizaRecepcion.component.css'],
 })
 export class FinalizaRecepcionComponent implements OnInit {
-  clientForm: FormGroup;
+  clientForm!: FormGroup;
   private apiService!: ApiService;
   clients: Entidad[] = [];
   documentTypes: DocumentType[] = [];
@@ -134,15 +134,12 @@ export class FinalizaRecepcionComponent implements OnInit {
         costo_imp += Math.round(element.costo_imp) * element.quantity;
         totalUnits += element.quantity;
       });
-      const saleDetail = [];
-      this.productsCart.forEach((element) => {
-        saleDetail.push({
-          id: element.id,
-          unidades: element.quantity,
-          costo_neto: Math.round(element.costo_neto),
-          costo_imp: Math.round(element.costo_imp),
-        });
-      });
+      const saleDetail = this.productsCart.map((element) => ({
+        id: element.id,
+        unidades: element.quantity,
+        costo_neto: Math.round(element.costo_neto),
+        costo_imp: Math.round(element.costo_imp),
+      }));
       this.guardando = true;
       this.spinner.show();
       this.apiService

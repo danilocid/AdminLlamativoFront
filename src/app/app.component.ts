@@ -29,7 +29,7 @@ export class AppComponent implements OnInit {
     if (token) {
       const tokenDecode = jwtDecode(token);
       // check if token is expired
-      if (tokenDecode.exp < Date.now() / 1000) {
+      if (tokenDecode.exp !== undefined && tokenDecode.exp < Date.now() / 1000) {
         this.as.logout();
       }
       //this.as.authVerification

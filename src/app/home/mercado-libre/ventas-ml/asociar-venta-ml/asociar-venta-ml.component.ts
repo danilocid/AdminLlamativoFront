@@ -20,7 +20,7 @@ export class AsociarVentaMlComponent implements OnInit {
   @Output() cerrado = new EventEmitter<void>();
   @Output() asociada = new EventEmitter<void>();
 
-  form: FormGroup;
+  form!: FormGroup;
   documentTypes: DocumentType[] = [];
   clients: Entidad[] = [];
   medioDePago: PaymentMethod[] = [];
@@ -143,7 +143,7 @@ export class AsociarVentaMlComponent implements OnInit {
     const docTypeId = this.form.value.id_tipo_documento;
     const docType = this.documentTypes.find((d) => d.id === +docTypeId);
     if (docType) {
-      this.form.controls['numero_documento'].setValue(docType.lastEmited + 1);
+      this.form.controls['numero_documento'].setValue((docType.lastEmited ?? 0) + 1);
     }
   }
 

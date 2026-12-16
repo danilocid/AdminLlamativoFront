@@ -17,7 +17,7 @@ import { esCantidadValida, separarIva } from '../venta.utils';
   styleUrls: ['./producto.component.css'],
 })
 export class ProductoComponent implements OnInit {
-  productForm: FormGroup;
+  productForm!: FormGroup;
   products: Product[] = [];
   private apiService!: ApiService;
   productsCart: ProductCart[] = [];
@@ -26,7 +26,7 @@ export class ProductoComponent implements OnInit {
   params = {};
   stock = false;
   searchTerm: Subject<string> = new Subject<string>();
-  productTmp: ProductCart;
+  productTmp: ProductCart | null = null;
   constructor(
     readonly fb: FormBuilder,
     readonly http: HttpClient,
