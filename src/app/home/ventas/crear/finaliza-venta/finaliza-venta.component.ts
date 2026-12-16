@@ -198,7 +198,7 @@ export class FinalizaVentaComponent implements OnInit {
         }
       },
       () => {
-        window.location.reload();
+        // Cerrado con la X: se conservan el carrito y los costos ya cargados
       },
     );
   }

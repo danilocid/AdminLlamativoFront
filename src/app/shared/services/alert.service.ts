@@ -9,6 +9,12 @@ import {
   providedIn: 'root',
 })
 export class AlertService {
+  /** Alerta de error abierta, para no apilar una segunda encima */
+  private alertaErrorAbierta?: {
+    ref: NgbModalRef;
+    resultado: Promise<boolean>;
+  };
+
   constructor(private modalService: NgbModal) {}
 
   /**
@@ -23,6 +29,21 @@ export class AlertService {
     type: 'success' | 'error' | 'warning' | 'info' | 'question'
   ): Promise<boolean> {
     const autoClose = type === 'success' || type === 'info';
+
+    // Un mismo error suele avisarse dos veces: el interceptor HTTP muestra su
+    // alerta y el componente la suya. Con una alerta de error ya abierta, la
+    // nueva reemplaza su texto (la del componente es la más específica) en vez
+    // de abrir un segundo modal encima.
+    if (type === 'error' && this.alertaErrorAbierta) {
+      const { ref, resultado } = this.alertaErrorAbierta;
+      ref.componentInstance.data = {
+        ...ref.componentInstance.data,
+        title,
+        message,
+      };
+      return resultado;
+    }
+
     const modalRef: NgbModalRef = this.modalService.open(AlertModalComponent, {
       centered: true,
       backdrop: false,
@@ -44,10 +65,22 @@ export class AlertService {
 
     modalRef.componentInstance.data = data;
 
-    return modalRef.result.then(
-      (result) => !!result,
-      () => false
-    );
+    const resultado = modalRef.result
+      .then(
+        (result) => !!result,
+        () => false
+      )
+      .finally(() => {
+        if (this.alertaErrorAbierta?.ref === modalRef) {
+          this.alertaErrorAbierta = undefined;
+        }
+      });
+
+    if (type === 'error') {
+      this.alertaErrorAbierta = { ref: modalRef, resultado };
+    }
+
+    return resultado;
   }
 
   /**

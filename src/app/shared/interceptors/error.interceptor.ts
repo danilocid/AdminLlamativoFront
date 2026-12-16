@@ -41,8 +41,9 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
           case 401:
             errorMessage =
               'Sesión expirada. Por favor, inicie sesión nuevamente';
+            // Solo se borra la sesión: la impresora de QZ y el estado de los
+            // listados (también en localStorage) se conservan
             localStorage.removeItem('token');
-            localStorage.clear();
             sessionStorage.clear();
             router.navigate(['/login']);
             break;
@@ -50,7 +51,8 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
             errorMessage = 'No tiene permisos para realizar esta acción';
             break;
           case 404:
-            errorMessage = 'Recurso no encontrado';
+            errorMessage =
+              error.error?.serverResponseMessage || 'Recurso no encontrado';
             break;
           case 500:
             errorMessage = 'Error interno del servidor';

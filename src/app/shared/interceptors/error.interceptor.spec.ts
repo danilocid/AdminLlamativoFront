@@ -47,15 +47,45 @@ describe('errorInterceptor', () => {
       { status: 404, statusText: 'Not Found' },
     );
 
-  it('muestra la alerta genérica por defecto', () => {
+  it('en un 404 muestra el mensaje del backend', () => {
     http.get('/api/x').subscribe({ error: () => undefined });
     responder404('/api/x');
+
+    expect(alertSV.alertBasic).toHaveBeenCalledWith(
+      'Error',
+      'Producto no encontrado.',
+      'error',
+    );
+  });
+
+  it('en un 404 sin mensaje del backend usa el genérico', () => {
+    http.get('/api/x').subscribe({ error: () => undefined });
+    httpMock
+      .expectOne('/api/x')
+      .flush(null, { status: 404, statusText: 'Not Found' });
 
     expect(alertSV.alertBasic).toHaveBeenCalledWith(
       'Error',
       'Recurso no encontrado',
       'error',
     );
+  });
+
+  it('un 401 borra solo el token: conserva la impresora y el estado de listados', () => {
+    localStorage.setItem('token', 'vencido');
+    localStorage.setItem('qz_impresora_prueba', 'Zebra');
+    try {
+      http.get('/api/x').subscribe({ error: () => undefined });
+      httpMock
+        .expectOne('/api/x')
+        .flush(null, { status: 401, statusText: 'Unauthorized' });
+
+      expect(localStorage.getItem('token')).toBeNull();
+      expect(localStorage.getItem('qz_impresora_prueba')).toBe('Zebra');
+      expect(alertSV.alertBasic).not.toHaveBeenCalled();
+    } finally {
+      localStorage.removeItem('qz_impresora_prueba');
+    }
   });
 
   it('no muestra alerta con sinAlertaGlobal() y deja pasar el error al componente', () => {

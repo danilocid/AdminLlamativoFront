@@ -8,7 +8,8 @@ import { ApiRequest, ServerResponse } from 'src/app/shared/constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { Entidad } from 'src/app/shared/models/entidad.model';
-import { validarRut } from 'src/app/shared/utils/validaRut';
+import { normalizarRut, validarRut } from 'src/app/shared/utils/validaRut';
+import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 import { Region } from 'src/app/shared/models/region.model';
 import { Commune } from 'src/app/shared/models/commun.model';
 
@@ -159,7 +160,11 @@ export class CreateComponent implements OnInit {
         },
         error: (error: any) => {
           this.spinner.hide();
-          this.alertSV.alertBasic('Error', error.error.message, 'error');
+          this.alertSV.alertBasic(
+            'Error',
+            mensajeDeError(error, 'No se pudo cargar la entidad'),
+            'error',
+          );
         },
       });
   }
@@ -190,7 +195,7 @@ export class CreateComponent implements OnInit {
       //reescribe el rut para que sea valido
       this.clientForm
         .get('rut')
-        ?.setValue(this.clientForm.get('rut')?.value.replace(/\./g, ''));
+        ?.setValue(normalizarRut(this.clientForm.get('rut')?.value));
       const body = {
         rut: this.clientForm.get('rut')?.value,
         nombre: this.clientForm.get('nombre')?.value,
@@ -224,7 +229,7 @@ export class CreateComponent implements OnInit {
       //reescribe el rut para que sea valido
       this.clientForm
         .get('rut')
-        ?.setValue(this.clientForm.get('rut')?.value.replace(/\./g, ''));
+        ?.setValue(normalizarRut(this.clientForm.get('rut')?.value));
       //se edita el cliente
       const body = {
         rut: this.clientForm.get('rut')?.value,

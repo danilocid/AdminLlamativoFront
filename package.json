@@ -29,7 +29,6 @@
     "@ng-bootstrap/ng-bootstrap": "^21.0.0",
     "@ng-select/ng-select": "^24.2.1",
     "@popperjs/core": "^2.11.8",
-    "csvtojson": "^2.0.10",
     "jquery": "^3.6.1",
     "jsbarcode": "^3.11.6",
     "jwt-decode": "^4.0.0",
@@ -37,7 +36,6 @@
     "pdfmake": "^0.2.15",
     "qz-tray": "2.3.0",
     "rxjs": "~7.8.0",
-    "sweetalert2": "^11.15.10",
     "tslib": "^2.6.2",
     "zone.js": "~0.15.0"
   },

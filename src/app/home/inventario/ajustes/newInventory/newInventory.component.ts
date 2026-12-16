@@ -4,7 +4,7 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, Subject, Subscription } from 'rxjs';
 import { ProductInventory } from '../../../../shared/models/productInventory.model';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -105,12 +105,18 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
   onSearch(term: string): void {
     this.searchTerm.next(term);
   }
+  /** Búsqueda en curso: se cancela al iniciar otra (como switchMap) */
+  private busqueda?: Subscription;
+
   getProducts(term: string) {
+    // Si una respuesta vieja llegara después de la nueva, pisaría los
+    // resultados del término actual
+    this.busqueda?.unsubscribe();
     this.spinner.show();
     const params = {
       param: term ? term : '',
     };
-    this.api.getWithParams(ApiRequest.getArticulos, params).subscribe({
+    this.busqueda = this.api.getWithParams(ApiRequest.getArticulos, params).subscribe({
       next: (resp) => {
         this.products = resp.data.products;
         this.spinner.hide();
@@ -144,8 +150,10 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
       if (element.salidas > 0) {
         salidas += element.salidas;
       }
-      costo_neto += element.costo_neto;
-      costo_imp += element.costo_imp;
+      // Costo unitario por las unidades movidas (el backend lo recalcula igual)
+      const unidades = element.entradas + element.salidas;
+      costo_neto += element.costo_neto * unidades;
+      costo_imp += element.costo_imp * unidades;
     });
     const body = {
       articulos: this.productsInventory,

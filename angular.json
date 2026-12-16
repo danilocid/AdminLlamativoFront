@@ -28,7 +28,6 @@
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": [
               "pdfmake",
-              "sweetalert2",
               "jsbarcode",
               "jquery",
               "qz-tray"

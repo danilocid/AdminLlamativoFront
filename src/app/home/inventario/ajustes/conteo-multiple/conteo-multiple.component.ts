@@ -104,7 +104,18 @@ export class ConteoMultipleComponent {
           this.spinner.hide();
           this.searching = false;
           if (resp.serverResponseCode === 200) {
-            this.items.push({ product: resp.data, stockCounted: 1 });
+            // El mismo producto puede llegar dos veces: escaneado por su
+            // código interno y por su código de barras, o dos lecturas
+            // rápidas antes de que vuelva la primera búsqueda. Se suma a la
+            // fila existente en vez de duplicarla.
+            const mismoProducto = this.items.find(
+              (i) => i.product.id === resp.data?.id,
+            );
+            if (mismoProducto) {
+              mismoProducto.stockCounted = (mismoProducto.stockCounted ?? 0) + 1;
+            } else {
+              this.items.push({ product: resp.data, stockCounted: 1 });
+            }
             this.skuValue = '';
             setTimeout(() => this.skuInput?.nativeElement.focus(), 50);
           } else {

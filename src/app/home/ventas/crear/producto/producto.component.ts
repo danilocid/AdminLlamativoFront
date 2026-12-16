@@ -6,7 +6,7 @@ import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { Subject, debounceTime } from 'rxjs';
+import { Subject, Subscription, debounceTime } from 'rxjs';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 import { esCantidadValida, separarIva } from '../venta.utils';
 @Component({
@@ -54,14 +54,20 @@ export class ProductoComponent implements OnInit {
       this.getProducts(term);
     });
   }
+  /** Búsqueda en curso: se cancela al iniciar otra (como switchMap) */
+  private busqueda?: Subscription;
+
   getProducts(term: string) {
+    // Si una respuesta vieja llegara después de la nueva, pisaría los
+    // resultados del término actual
+    this.busqueda?.unsubscribe();
     this.spinner.show();
     this.apiService = new ApiService(this.http);
     this.params = {
       stock: this.stock,
       param: term ? term : '',
     };
-    this.apiService
+    this.busqueda = this.apiService
       .getWithParams(ApiRequest.getArticulos, this.params)
       .subscribe({
         next: (resp) => {

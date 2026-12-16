@@ -1,4 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+  HostListener,
+} from '@angular/core';
+import { Subscription, timer } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/shared/services/ApiService';
@@ -8,6 +15,9 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { AuthService } from 'src/app/shared/services/auth.service';
 import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
 
+/** Cada cuánto se refrescan las notificaciones mientras la pestaña está visible */
+export const INTERVALO_NOTIFICACIONES_MS = 2 * 60 * 1000;
+
 @Component({
   standalone: false,
   selector: 'app-navbar',
@@ -15,7 +25,7 @@ import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./navbar.component.css'],
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent implements OnInit, OnDestroy {
   constructor(
     readonly http: HttpClient,
     private router: Router,
@@ -104,8 +114,33 @@ export class NavbarComponent implements OnInit {
     },
   ];
 
+  private polling?: Subscription;
+
   ngOnInit() {
     this.getNotifications();
+    // Refresco periódico (las notificaciones las crean procesos automáticos:
+    // el job diario, el scraper del RCV, la sincronización de ventas ML).
+    // Con la pestaña oculta no se consulta.
+    this.polling = timer(
+      INTERVALO_NOTIFICACIONES_MS,
+      INTERVALO_NOTIFICACIONES_MS,
+    ).subscribe(() => {
+      if (!document.hidden) {
+        this.getNotifications(true);
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.polling?.unsubscribe();
+  }
+
+  /** Al volver a la pestaña se refresca de inmediato */
+  @HostListener('document:visibilitychange')
+  onVisibilityChange() {
+    if (!document.hidden) {
+      this.getNotifications(true);
+    }
   }
 
   logout() {
@@ -121,7 +156,8 @@ export class NavbarComponent implements OnInit {
     );
   }
 
-  getNotifications() {
+  /** @param silencioso sin alerta si falla (refrescos automáticos) */
+  getNotifications(silencioso = false) {
     // Modo dummy: solo para validar los colores (ver USE_DUMMY_NOTIFICATIONS)
     if (this.USE_DUMMY_NOTIFICATIONS) {
       this.notifications = this.dummyNotifications;
@@ -131,7 +167,12 @@ export class NavbarComponent implements OnInit {
       return;
     }
 
-    this.apiService.get(ApiRequest.getNotificaciones).subscribe({
+    this.apiService
+      .get(
+        ApiRequest.getNotificaciones,
+        silencioso ? { context: sinAlertaGlobal() } : undefined,
+      )
+      .subscribe({
       next: (resp) => {
         this.notifications = resp.data;
         this.unReadedNotifications = this.notifications.filter(

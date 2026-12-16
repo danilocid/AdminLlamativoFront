@@ -134,6 +134,17 @@ describe('NewInventoryComponent', () => {
       component.addCount();
     });
 
+    it('envía el costo total: unitario por unidades', () => {
+      api.post.and.returnValue(NEVER);
+      component.productsInventory[0].entradas = 3;
+
+      component.saveInventory();
+
+      const body = api.post.calls.mostRecent().args[1] as any;
+      expect(body.costo_neto).toBe(5000 * 3);
+      expect(body.costo_imp).toBe(950 * 3);
+    });
+
     it('no envía dos veces mientras se está guardando', () => {
       api.post.and.returnValue(NEVER);
 

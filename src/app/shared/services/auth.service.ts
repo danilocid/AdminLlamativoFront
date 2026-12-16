@@ -88,9 +88,24 @@ export class AuthService {
       );
   }
 
+  /**
+   * true si hay un token vigente. Si no lo hay, borra la sesión guardada
+   * (para que el guard redirija al login sin un token vencido de por medio).
+   */
+  tieneSesionValida(): boolean {
+    if (this.isTokenValid(localStorage.getItem('token'))) {
+      return true;
+    }
+    this.clearStorage();
+    return false;
+  }
+
+  /**
+   * Borra solo la sesión: la impresora de QZ Tray y el estado de los
+   * listados, que también están en localStorage, se conservan.
+   */
   private clearStorage(): void {
     localStorage.removeItem('token');
-    localStorage.clear();
     sessionStorage.clear();
   }
 

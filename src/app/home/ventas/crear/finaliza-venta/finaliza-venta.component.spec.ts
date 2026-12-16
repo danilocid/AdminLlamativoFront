@@ -177,4 +177,32 @@ describe('FinalizaVentaComponent', () => {
     );
     expect(router.navigate).not.toHaveBeenCalled();
   });
+
+  describe('modal de costos extra', () => {
+    const abrirModalQue = (result: Promise<unknown>) => {
+      const modal = TestBed.inject(NgbModal) as jasmine.SpyObj<NgbModal>;
+      modal.open.and.returnValue({ componentInstance: {}, result } as any);
+      component.showExtraSalesCostModal();
+    };
+
+    it('guarda los costos que devuelve el modal', async () => {
+      const costos = [{ id: 1, value: 500 }] as any;
+      abrirModalQue(Promise.resolve(costos));
+      await Promise.resolve();
+
+      expect(component.extraCosts).toEqual(costos);
+    });
+
+    it('al cerrarlo con la X conserva el carrito y los costos cargados (no recarga)', async () => {
+      const costos = [{ id: 1, value: 500 }] as any;
+      component.extraCosts = costos;
+      // Si se recargara la página, Karma se cortaría aquí
+      abrirModalQue(Promise.reject('cerrado con la X'));
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(component.extraCosts).toBe(costos);
+      expect(component.productsCart).toBe(carrito);
+    });
+  });
 });
+

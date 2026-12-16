@@ -1,5 +1,13 @@
 import { AbstractControl } from '@angular/forms';
 
+/**
+ * Deja el RUT en el formato en que se guarda: sin puntos ni espacios y con la
+ * K en mayúscula (el mismo formato que trae el RCV del SII).
+ */
+export function normalizarRut(rut: string): string {
+  return (rut || '').replace(/[.\s]/g, '').toUpperCase();
+}
+
 export function validarRut(
   control: AbstractControl
 ): { [key: string]: boolean } | null {
@@ -8,11 +16,9 @@ export function validarRut(
     return null;
   }
 
-  // Remover el punto del RUT, si existe
-  const rutSinPunto = rut.replace(/\./g, '');
-
-  const regex = /^(\d{1,8})-(\d{1,1})$/;
-  const match = regex.exec(rutSinPunto);
+  // El dígito verificador puede ser un número o K
+  const regex = /^(\d{1,8})-([\dK])$/;
+  const match = regex.exec(normalizarRut(rut));
   if (!match) {
     return { rutInvalido: true }; // El formato del RUT es incorrecto
   }

@@ -20,13 +20,24 @@ export class AgregarRecepcionComponent {
     this.titleService.setTitle('Agregar recepcion');
   }
 
+  /**
+   * Agrega un producto a la recepción. Si ya está en el carrito se suman las
+   * cantidades en la misma línea (antes quedaban dos líneas del mismo
+   * producto) y se usa el costo recién ingresado. A diferencia de las ventas,
+   * no se limita por stock: una recepción lo aumenta.
+   */
   addProduct(product: ProductCart) {
-    const quantity = product.quantity;
+    const existente = this.productsCart.find(
+      (p) => p.id.toString() === product.id.toString()
+    );
 
-    this.productsCart.push({
-      ...product,
-      quantity: quantity,
-    });
+    this.productsCart = existente
+      ? this.productsCart.map((p) =>
+          p === existente
+            ? { ...product, quantity: p.quantity + product.quantity }
+            : p
+        )
+      : [...this.productsCart, { ...product }];
 
     this.calcTotal();
   }
