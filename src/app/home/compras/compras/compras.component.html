@@ -81,7 +81,11 @@
     </div>
   </div>
 </section>
-<app-editar-compra [show]="showModal" [compra]="compra"></app-editar-compra>
+<app-editar-compra
+  [show]="showModal"
+  [compra]="compra"
+  (cerrado)="onCloseEditar($event)"
+></app-editar-compra>
 <app-crear-compra
   [show]="showModalCrear"
   (cerrado)="onCloseCrear($event)"

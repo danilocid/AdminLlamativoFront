@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Product, ProductCart } from 'src/app/shared/models/product.model';
 import { ApiService } from 'src/app/shared/services/ApiService';
@@ -20,7 +19,6 @@ import { ApiResponse } from 'src/app/shared/models';
 export class ProductoComponent implements OnInit {
   productForm!: FormGroup;
   products: Product[] = [];
-  private apiService!: ApiService;
   productsCart: ProductCart[] = [];
   @Output() productChange = new EventEmitter<ProductCart>();
   @Input() type = 'venta';
@@ -30,7 +28,7 @@ export class ProductoComponent implements OnInit {
   productTmp: ProductCart | null = null;
   constructor(
     readonly fb: FormBuilder,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly spinner: NgxSpinnerService,
     readonly alertSV: AlertService,
   ) {
@@ -63,7 +61,6 @@ export class ProductoComponent implements OnInit {
     // resultados del término actual
     this.busqueda?.unsubscribe();
     this.spinner.show();
-    this.apiService = new ApiService(this.http);
     this.params = {
       stock: this.stock,
       param: term ? term : '',

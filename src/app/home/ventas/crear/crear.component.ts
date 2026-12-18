@@ -45,7 +45,10 @@ export class CrearComponent implements OnInit {
       'No',
       'warning',
       () => {
-        window.location.reload();
+        // Vacía el carrito y vuelve al buscador (antes se recargaba la página)
+        this.productsCart = [];
+        this.total = 0;
+        this.sidePanel = 'Productos';
       }
     );
   }

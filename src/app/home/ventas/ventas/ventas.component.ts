@@ -1,5 +1,4 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { ApiRequest } from 'src/app/shared/constants';
 import { Sale } from 'src/app/shared/models/sale.model';
 import { ApiService, ParametrosConsulta } from 'src/app/shared/services/ApiService';
@@ -30,7 +29,6 @@ export class VentasComponent implements OnInit {
   loading = false;
   /** Estado anterior del listado, restaurado al volver desde el detalle */
   initialState: ListState | null = null;
-  private apiService!: ApiService;
 
   columns: TableColumn[] = [
     { key: 'id', label: 'Id' },
@@ -74,7 +72,7 @@ export class VentasComponent implements OnInit {
   ];
 
   constructor(
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly titleService: Title,
     readonly router: Router,
     readonly listStateSV: ListStateService,
@@ -83,7 +81,6 @@ export class VentasComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.apiService = new ApiService(this.http);
     this.initialState = this.listStateSV.load(VentasComponent.LIST_STATE_KEY);
   }
 

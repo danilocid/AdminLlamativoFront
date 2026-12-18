@@ -148,6 +148,14 @@ export class ComprasComponent implements OnInit {
     this.compra = compra;
   }
 
+  onCloseEditar(guardado: boolean) {
+    this.showModal = false;
+    if (guardado) {
+      this.spinner.show();
+      this.getCompras();
+    }
+  }
+
   abrirCrearCompra() {
     this.showModalCrear = true;
   }

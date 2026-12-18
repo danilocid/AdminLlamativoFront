@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -32,7 +31,6 @@ export class ListarRecepcionesComponent implements OnInit {
   searchTerm = '';
   /** Estado anterior del listado, restaurado al volver desde el detalle */
   initialState: ListState | null = null;
-  private apiService!: ApiService;
 
   formatCurrency = (value: number) =>
     '$' + value.toFixed(0).replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
@@ -74,7 +72,7 @@ export class ListarRecepcionesComponent implements OnInit {
   ];
 
   constructor(
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly titleService: Title,
     readonly router: Router,
     readonly listStateSV: ListStateService,
@@ -83,7 +81,6 @@ export class ListarRecepcionesComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.apiService = new ApiService(this.http);
 
     const state = this.listStateSV.load<{ searchTerm: string }>(
       ListarRecepcionesComponent.LIST_STATE_KEY,

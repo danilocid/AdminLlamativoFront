@@ -1,5 +1,12 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnChanges, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiRequest } from 'src/app/shared/constants';
@@ -22,14 +29,14 @@ import { ReportDataType } from 'src/app/shared/models';
 })
 export class TipoDeDatosFormComponent implements OnInit, OnChanges {
   @Input() show = false;
+  @Output() cerrado = new EventEmitter<boolean>();
   @Input() tipoDato: ReportDataType | null = null;
   idTipoDato = 0;
   tipoDatoForm!: FormGroup;
-  private apiService!: ApiService;
 
   constructor(
     readonly fb: FormBuilder,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly spinner: NgxSpinnerService,
     readonly as: AlertService
   ) {}
@@ -43,9 +50,14 @@ export class TipoDeDatosFormComponent implements OnInit, OnChanges {
       activo: [1, [Validators.required]],
     });
   }
-  cerrarModal() {
+  /**
+   * Cierra el modal y avisa a la pantalla que lo abrió. `guardado` indica si
+   * hubo cambios: solo entonces se recarga el listado (antes se recargaba la
+   * página completa).
+   */
+  cerrarModal(guardado = false) {
     this.show = false;
-    window.location.reload();
+    this.cerrado.emit(guardado);
   }
 
   isValidField(field: string) {
@@ -55,16 +67,29 @@ export class TipoDeDatosFormComponent implements OnInit, OnChanges {
     );
   }
   ngOnChanges() {
-    if (this.tipoDato) {
-      this.idTipoDato = this.tipoDato.id;
-      this.tipoDatoForm.patchValue({
-        dato: this.tipoDato.dato,
-        orden: this.tipoDato.orden,
-        isNumber: this.tipoDato.isNumber,
-        isMoney: this.tipoDato.isMoney,
-        activo: this.tipoDato.activo,
+    // La primera vez llega antes de ngOnInit, sin formulario
+    if (!this.tipoDatoForm) return;
+    if (!this.tipoDato) {
+      // Modo crear: sin la recarga de página, el formulario podía conservar
+      // el id y los valores del último tipo editado
+      this.idTipoDato = 0;
+      this.tipoDatoForm.reset({
+        dato: '',
+        orden: 1,
+        isNumber: 0,
+        isMoney: 0,
+        activo: 1,
       });
+      return;
     }
+    this.idTipoDato = this.tipoDato.id;
+    this.tipoDatoForm.patchValue({
+      dato: this.tipoDato.dato,
+      orden: this.tipoDato.orden,
+      isNumber: this.tipoDato.isNumber,
+      isMoney: this.tipoDato.isMoney,
+      activo: this.tipoDato.activo,
+    });
   }
   submit() {
     this.tipoDatoForm.markAllAsTouched();
@@ -72,7 +97,6 @@ export class TipoDeDatosFormComponent implements OnInit, OnChanges {
       return;
     }
     this.spinner.show();
-    this.apiService = new ApiService(this.http);
     //trim values from form
     this.tipoDatoForm.value.dato = this.tipoDatoForm.value.dato.trim();
     const body = {
@@ -102,9 +126,7 @@ export class TipoDeDatosFormComponent implements OnInit, OnChanges {
               return;
             }
             this.as.alertBasic('Exito', result.serverResponseMessage, 'success');
-            setTimeout(() => {
-              this.cerrarModal();
-            }, 2000);
+            this.cerrarModal(true);
           },
           error: (error: ApiError) => {
             console.warn(error);
@@ -123,9 +145,7 @@ export class TipoDeDatosFormComponent implements OnInit, OnChanges {
           next: (result) => {
             this.as.alertBasic('Exito', result.serverResponseMessage, 'success');
             this.spinner.hide();
-            setTimeout(() => {
-              this.cerrarModal();
-            }, 2000);
+            this.cerrarModal(true);
           },
           error: (error: ApiError) => {
             console.warn(error);

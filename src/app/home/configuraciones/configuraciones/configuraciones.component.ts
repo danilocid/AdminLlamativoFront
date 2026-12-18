@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { NgxSpinnerService } from 'ngx-spinner';
@@ -20,7 +19,6 @@ interface SettingMeta {
   styleUrls: [],
 })
 export class ConfiguracionesComponent implements OnInit {
-  private apiService!: ApiService;
 
   settings: Setting[] = [];
   loading = false;
@@ -43,7 +41,7 @@ export class ConfiguracionesComponent implements OnInit {
 
   constructor(
     readonly titleService: Title,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly spinner: NgxSpinnerService,
     readonly alertSV: AlertService
   ) {
@@ -51,7 +49,6 @@ export class ConfiguracionesComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.apiService = new ApiService(this.http);
     this.cargar();
   }
 

@@ -155,20 +155,29 @@ describe('NewInventoryComponent', () => {
       expect(component.guardando).toBeTrue();
     });
 
-    it('sigue bloqueado tras guardar bien, hasta recargar', () => {
-      jasmine.clock().install();
-      try {
-        api.post.and.returnValue(of({ status: 201 }));
+    it('tras guardar bien deja el formulario vacío y refresca los artículos', () => {
+      api.post.and.returnValue(of({ serverResponseCode: 201, data: {} }));
+      component.movementForm.controls['obs'].setValue('conteo');
+      api.getWithParams.calls.reset();
 
-        component.saveInventory();
-        component.saveInventory();
+      component.saveInventory();
 
-        expect(api.post).toHaveBeenCalledTimes(1);
-        expect(component.guardando).toBeTrue();
-      } finally {
-        // No se avanza el reloj: así no se ejecuta window.location.reload()
-        jasmine.clock().uninstall();
-      }
+      expect(component.productsInventory.length).toBe(0);
+      expect(component.newProduct).toBeNull();
+      expect(component.movementForm.value.obs).toBe('');
+      // Se puede guardar otro ajuste sin recargar la página
+      expect(component.guardando).toBeFalse();
+      // El stock cambió: se vuelve a pedir el listado del buscador
+      expect(api.getWithParams).toHaveBeenCalled();
+    });
+
+    it('sin productos no envía un segundo ajuste vacío', () => {
+      api.post.and.returnValue(of({ serverResponseCode: 201, data: {} }));
+
+      component.saveInventory();
+      component.saveInventory();
+
+      expect(api.post).toHaveBeenCalledTimes(1);
     });
 
     it('permite reintentar si el guardado falla', () => {

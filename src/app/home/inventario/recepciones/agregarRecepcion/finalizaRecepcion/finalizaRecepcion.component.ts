@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgxSpinnerService } from 'ngx-spinner';
@@ -22,7 +21,6 @@ import { ApiResponse } from 'src/app/shared/models';
 })
 export class FinalizaRecepcionComponent implements OnInit {
   clientForm!: FormGroup;
-  private apiService!: ApiService;
   clients: Entidad[] = [];
   documentTypes: DocumentType[] = [];
   medioDePago: PaymentMethod[] = [];
@@ -33,7 +31,7 @@ export class FinalizaRecepcionComponent implements OnInit {
 
   constructor(
     readonly fb: FormBuilder,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly spinner: NgxSpinnerService,
     readonly alertSV: AlertService,
     readonly router: Router,
@@ -47,7 +45,6 @@ export class FinalizaRecepcionComponent implements OnInit {
       id_tipo_documento: ['Tipo documento', Validators.required],
       numero_documento: ['1', Validators.required],
     });
-    this.apiService = new ApiService(this.http);
 
     this.loadEntities();
 
@@ -57,10 +54,6 @@ export class FinalizaRecepcionComponent implements OnInit {
         this.spinner.hide();
       },
       error: (error) => {
-        if (error.status === 401 || error.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
         this.spinner.hide();
         this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los tipos de documento'), 'error');
       },
@@ -71,10 +64,6 @@ export class FinalizaRecepcionComponent implements OnInit {
         this.spinner.hide();
       },
       error: (error) => {
-        if (error.status === 401 || error.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
         this.spinner.hide();
         this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los medios de pago'), 'error');
       },

@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -36,7 +35,6 @@ export class ReporteMensualComponent implements OnInit {
   data: ReportDataItem[] = [];
   compras: Purchase[] = [];
   haveData = false;
-  private apiService!: ApiService;
   showAddForm = false;
   salesData: SalesData[] = [];
   salesResponse: SalesResponse | null = null;
@@ -74,7 +72,7 @@ export class ReporteMensualComponent implements OnInit {
     readonly router: Router,
     readonly alertSV: AlertService,
     readonly fb: FormBuilder,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly listStateSV: ListStateService,
     private pdfGenerator: PdfGeneratorService,
   ) {
@@ -111,7 +109,6 @@ export class ReporteMensualComponent implements OnInit {
     this.haveData = false;
 
     this.spinner.show();
-    this.apiService = new ApiService(this.http);
 
     const month = this.dateForm.value.month;
     const year = this.dateForm.value.year;
@@ -264,6 +261,13 @@ export class ReporteMensualComponent implements OnInit {
       this.ajustesTotals,
       this.version,
     );
+  }
+
+  onCloseAgregarDatos(guardado: boolean) {
+    this.showAddForm = false;
+    if (guardado) {
+      this.submit();
+    }
   }
 
   showForm() {

@@ -3,7 +3,6 @@ import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ApiService, ParametrosConsulta } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
-import { HttpClient } from '@angular/common/http';
 import { Inventory } from '../../../../shared/models/inventory.model';
 import {
   TableColumn,
@@ -31,7 +30,6 @@ export class AjustesDeInventarioComponent implements OnInit {
   loading = false;
   /** Estado anterior del listado, restaurado al volver desde el detalle */
   initialState: ListState | null = null;
-  private apiService!: ApiService;
 
   formatCurrency = (value: number) =>
     '$' + value.toFixed(0).replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
@@ -66,7 +64,7 @@ export class AjustesDeInventarioComponent implements OnInit {
 
   constructor(
     readonly titleService: Title,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly router: Router,
     readonly listStateSV: ListStateService,
   ) {
@@ -74,7 +72,6 @@ export class AjustesDeInventarioComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.apiService = new ApiService(this.http);
     this.initialState = this.listStateSV.load(
       AjustesDeInventarioComponent.LIST_STATE_KEY,
     );

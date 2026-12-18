@@ -3,7 +3,6 @@ import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ApiService, ParametrosConsulta } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
-import { HttpClient } from '@angular/common/http';
 import { Product } from '../../../shared/models/product.model';
 import {
   TableColumn,
@@ -37,7 +36,6 @@ export class ArticulosComponent implements OnInit {
   searchTerm = '';
   /** Estado anterior del listado, restaurado al volver desde el detalle */
   initialState: ListState | null = null;
-  private apiService!: ApiService;
   private lastEvent: DataRequestEvent | null = null;
 
   formatCurrency = (value: number) =>
@@ -85,7 +83,7 @@ export class ArticulosComponent implements OnInit {
 
   constructor(
     readonly titleService: Title,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly router: Router,
     readonly listStateSV: ListStateService,
     private modalService: NgbModal,
@@ -94,7 +92,6 @@ export class ArticulosComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.apiService = new ApiService(this.http);
 
     const state = this.listStateSV.load<{
       searchTerm: string;

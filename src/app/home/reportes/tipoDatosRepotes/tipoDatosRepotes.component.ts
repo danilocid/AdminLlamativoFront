@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { NgxSpinnerService } from 'ngx-spinner';
@@ -25,7 +24,6 @@ export class TipoDatosRepotesComponent implements OnInit {
   static readonly LIST_STATE_KEY = 'reportes-tipos-datos';
 
   tiposDatos: ReportDataType[] = [];
-  private apiService!: ApiService;
   showModal = false;
   tipoDato: ReportDataType | null = null;
   /** Estado anterior de la tabla, restaurado al volver a la lista */
@@ -60,19 +58,29 @@ export class TipoDatosRepotesComponent implements OnInit {
     readonly titleService: Title,
     readonly spinner: NgxSpinnerService,
     readonly alertSV: AlertService,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly listStateSV: ListStateService,
   ) {
     this.titleService.setTitle('Tipos de datos reportes');
   }
 
   showModalCreate() {
+    this.tipoDato = null;
     this.showModal = true;
   }
 
   showModalEdit(tipoDato: ReportDataType) {
     this.tipoDato = tipoDato;
     this.showModal = true;
+  }
+
+  onCloseForm(guardado: boolean) {
+    this.showModal = false;
+    this.tipoDato = null;
+    if (guardado) {
+      this.spinner.show();
+      this.getData();
+    }
   }
 
   ngOnInit() {
@@ -97,7 +105,6 @@ export class TipoDatosRepotesComponent implements OnInit {
   }
 
   private getData() {
-    this.apiService = new ApiService(this.http);
     this.apiService.get<ApiResponse<ReportDataType[]>>(ApiRequest.getTipoDatosReportes).subscribe({
       next: (result) => {
         this.tiposDatos = result.data;

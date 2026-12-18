@@ -3,7 +3,6 @@ import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ApiService, ParametrosConsulta } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
-import { HttpClient } from '@angular/common/http';
 import { Entidad } from 'src/app/shared/models/entidad.model';
 import {
   TableColumn,
@@ -32,7 +31,6 @@ export class EntidadesComponent implements OnInit {
   searchTerm = '';
   /** Estado anterior del listado, restaurado al volver desde el detalle */
   initialState: ListState | null = null;
-  private apiService!: ApiService;
 
   columns: TableColumn[] = [
     { key: 'rut', label: 'RUT' },
@@ -63,7 +61,7 @@ export class EntidadesComponent implements OnInit {
 
   constructor(
     readonly titleService: Title,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly router: Router,
     readonly listStateSV: ListStateService,
   ) {
@@ -71,7 +69,6 @@ export class EntidadesComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.apiService = new ApiService(this.http);
 
     const state = this.listStateSV.load<{ searchTerm: string }>(
       EntidadesComponent.LIST_STATE_KEY,

@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -22,7 +22,6 @@ import { ApiError, ApiResponse } from 'src/app/shared/models';
   styleUrls: [],
 })
 export class CreateComponent implements OnInit {
-  private apiService!: ApiService;
   clientForm!: FormGroup;
   rutCliente: string | null = null;
   cliente: Entidad = {} as Entidad;
@@ -34,7 +33,7 @@ export class CreateComponent implements OnInit {
     readonly router: Router,
     readonly spinner: NgxSpinnerService,
     readonly fb: FormBuilder,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly route: ActivatedRoute,
     readonly alertSV: AlertService
   ) {
@@ -51,7 +50,6 @@ export class CreateComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    this.apiService = new ApiService(this.http);
     this.clientForm = this.fb.group({
       rut: ['', [Validators.required, validarRut]],
       nombre: ['', [Validators.required]],

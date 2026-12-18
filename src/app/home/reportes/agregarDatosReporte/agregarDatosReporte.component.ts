@@ -1,5 +1,11 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiRequest } from 'src/app/shared/constants';
@@ -17,16 +23,16 @@ import { ApiError, ApiResponse, ReportDataType } from 'src/app/shared/models';
 })
 export class AgregarDatosReporteComponent implements OnInit {
   @Input() show = false;
+  @Output() cerrado = new EventEmitter<boolean>();
   @Input() month = 0;
   @Input() year = 2024;
 
   tipoDatoForm!: FormGroup;
   results: ReportDataType[] = [];
-  private apiService!: ApiService;
 
   constructor(
     readonly fb: FormBuilder,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly spinner: NgxSpinnerService,
     readonly as: AlertService
   ) {}
@@ -50,9 +56,16 @@ export class AgregarDatosReporteComponent implements OnInit {
     this.getReportDataTypes();
     this.tipoDatoForm = this.fb.group({});
   }
-  cerrarModal() {
+  /**
+   * Cierra el modal y avisa a la pantalla que lo abrió. `guardado` indica si
+   * hubo cambios: solo entonces se recarga el listado (antes se recargaba la
+   * página completa).
+   */
+  cerrarModal(guardado = false) {
     this.show = false;
-    window.location.reload();
+    this.cerrado.emit(guardado);
+    // La próxima vez el formulario se abre vacío
+    this.tipoDatoForm.reset();
   }
   isValidField(field: string) {
     return (
@@ -79,14 +92,11 @@ export class AgregarDatosReporteComponent implements OnInit {
     };
     if (this.tipoDatoForm.valid) {
       this.spinner.show();
-      this.apiService = new ApiService(this.http);
       this.apiService.post(ApiRequest.getReportData, body).subscribe({
         next: (result) => {
           this.spinner.hide();
           this.as.alertBasic('Exito', result.serverResponseMessage, 'success');
-          setTimeout(() => {
-            this.cerrarModal();
-          }, 3000);
+          this.cerrarModal(true);
         },
         error: (error: ApiError) => {
           console.warn(error);
@@ -104,7 +114,6 @@ export class AgregarDatosReporteComponent implements OnInit {
     }
   }
   getReportDataTypes() {
-    this.apiService = new ApiService(this.http);
     this.apiService
       .getWithParams<ApiResponse<ReportDataType[]>>(ApiRequest.getTipoDatosReportes, {
         activo: 1,

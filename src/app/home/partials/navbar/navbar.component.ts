@@ -6,7 +6,6 @@ import {
   HostListener,
 } from '@angular/core';
 import { Subscription, timer } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
@@ -28,13 +27,12 @@ export const INTERVALO_NOTIFICACIONES_MS = 2 * 60 * 1000;
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   constructor(
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     private router: Router,
     private alertService: AlertService,
     private authService: AuthService,
   ) {}
 
-  apiService = new ApiService(this.http);
   notifications: Notification[] = [];
   unReadedNotifications: number = 0;
 

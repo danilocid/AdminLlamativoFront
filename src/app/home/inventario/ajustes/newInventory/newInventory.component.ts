@@ -6,7 +6,6 @@ import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { debounceTime, Subject, Subscription } from 'rxjs';
 import { ProductInventory } from '../../../../shared/models/productInventory.model';
-import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Product } from 'src/app/shared/models/product.model';
 import { MovementType } from 'src/app/shared/models/inventory.model';
@@ -57,7 +56,6 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
   constructor(
     readonly titleService: Title,
     readonly spinner: NgxSpinnerService,
-    readonly router: Router,
     readonly alertSV: AlertService,
     readonly api: ApiService,
     readonly fb: FormBuilder,
@@ -85,10 +83,6 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
         this.spinner.hide();
       },
       error: (error) => {
-        if (error.status === 401 || error.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
         this.spinner.hide();
         this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los tipos de movimiento'), 'error');
       },
@@ -170,17 +164,18 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
       next: () => {
         this.spinner.hide();
         this.alertSV.alertBasic('Exito', 'Ajuste creado', 'success');
-        // `guardando` queda en true hasta recargar: el ajuste ya existe
-        setTimeout(() => {
-          window.location.reload();
-        }, 2000);
+        // Se deja el formulario vacío para el siguiente ajuste (antes se
+        // recargaba la página completa)
+        this.productsInventory = [];
+        this.newProduct = null;
+        this.productForm.reset({ id: null, type: '1', quantity: 1 });
+        this.movementForm.reset({ movementType: 4, obs: '' });
+        this.guardando = false;
+        // El stock cambió: se refrescan los artículos del buscador
+        this.getProducts('');
       },
       error: (error) => {
         this.guardando = false;
-        if (error.status === 401 || error.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
         this.spinner.hide();
         this.alertSV.alertBasic(
           'Error',

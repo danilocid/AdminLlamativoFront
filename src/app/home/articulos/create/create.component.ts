@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -19,7 +19,6 @@ import { ApiResponse } from 'src/app/shared/models';
   styleUrls: [],
 })
 export class CreateComponent implements OnInit {
-  private apiService!: ApiService;
   productForm!: FormGroup;
   idProducto: string | null = null;
   producto: Product = {} as Product;
@@ -29,7 +28,7 @@ export class CreateComponent implements OnInit {
     readonly router: Router,
     readonly spinner: NgxSpinnerService,
     readonly fb: FormBuilder,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly route: ActivatedRoute,
     readonly alertSV: AlertService,
   ) {
@@ -45,7 +44,6 @@ export class CreateComponent implements OnInit {
 
   ngOnInit() {
     this.spinner.show();
-    this.apiService = new ApiService(this.http);
     this.productForm = this.fb.group({
       internalCode: ['', [Validators.required]],
       description: ['', [Validators.required]],

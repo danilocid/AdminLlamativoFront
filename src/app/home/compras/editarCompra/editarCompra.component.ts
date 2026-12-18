@@ -1,5 +1,12 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnChanges, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiRequest } from 'src/app/shared/constants';
@@ -20,6 +27,7 @@ import { ApiResponse, Purchase, PurchaseType } from 'src/app/shared/models';
 })
 export class EditarCompraComponent implements OnInit, OnChanges {
   @Input() show = false;
+  @Output() cerrado = new EventEmitter<boolean>();
   @Input() compra: Purchase | null = null;
   tipoDocumento = '';
   proveedor = '';
@@ -27,11 +35,10 @@ export class EditarCompraComponent implements OnInit, OnChanges {
   compraForm!: FormGroup;
   tiposCompra: PurchaseType[] = [];
   today = new Date();
-  private apiService!: ApiService;
 
   constructor(
     readonly fb: FormBuilder,
-    readonly http: HttpClient,
+    readonly apiService: ApiService,
     readonly spinner: NgxSpinnerService,
     readonly as: AlertService
   ) {}
@@ -66,7 +73,6 @@ export class EditarCompraComponent implements OnInit, OnChanges {
     }
   }
   getTipoCompra() {
-    this.apiService = new ApiService(this.http);
     this.apiService
       .get<ApiResponse<PurchaseType[]>>(ApiRequest.getComprasTipo)
       .subscribe((res) => {
@@ -75,9 +81,14 @@ export class EditarCompraComponent implements OnInit, OnChanges {
       });
   }
 
-  cerrarModal() {
+  /**
+   * Cierra el modal y avisa a la pantalla que lo abrió. `guardado` indica si
+   * hubo cambios: solo entonces se recarga el listado (antes se recargaba la
+   * página completa).
+   */
+  cerrarModal(guardado = false) {
     this.show = false;
-    window.location.reload();
+    this.cerrado.emit(guardado);
   }
 
   printSummary() {
@@ -145,7 +156,6 @@ export class EditarCompraComponent implements OnInit, OnChanges {
       };
       //console.log(compra);
 
-      this.apiService = new ApiService(this.http);
       this.apiService
         .post(ApiRequest.updateCompra + '/' + this.compra.id, compra)
         .subscribe({
@@ -161,9 +171,7 @@ export class EditarCompraComponent implements OnInit, OnChanges {
               return;
             }
             this.as.alertBasic('Exito', 'Compra actualizada', 'success');
-            setTimeout(() => {
-              this.cerrarModal();
-            }, 2500);
+            this.cerrarModal(true);
           },
           error: (err) => {
             this.as.alertBasic(

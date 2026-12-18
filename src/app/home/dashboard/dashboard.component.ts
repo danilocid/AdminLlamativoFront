@@ -1,6 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { HttpClient } from '@angular/common/http';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { ApiResponse, ResumenInventario } from 'src/app/shared/models';
@@ -20,9 +19,8 @@ export class DashboardComponent implements OnInit {
     totalProfit: 0,
     boleta: null,
   };
-  private apiService!: ApiService;
 
-  constructor(readonly titleService: Title, readonly http: HttpClient) {
+  constructor(readonly titleService: Title, readonly apiService: ApiService) {
     this.titleService.setTitle('Dashboard');
   }
   ngOnInit() {
@@ -30,7 +28,6 @@ export class DashboardComponent implements OnInit {
   }
 
   getDashboardReport() {
-    this.apiService = new ApiService(this.http);
     this.apiService.get<ApiResponse<ResumenInventario>>(ApiRequest.dashboardReport).subscribe({
       next: (resp) => {
         this.dasboardReport = resp.data;
