@@ -9,6 +9,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 import { esCantidadValida, separarIva } from '../venta.utils';
+import { ApiResponse } from 'src/app/shared/models';
 @Component({
   standalone: false,
   selector: 'app-producto',
@@ -68,7 +69,10 @@ export class ProductoComponent implements OnInit {
       param: term ? term : '',
     };
     this.busqueda = this.apiService
-      .getWithParams(ApiRequest.getArticulos, this.params)
+      .getWithParams<ApiResponse<{ products: Product[] }>>(
+        ApiRequest.getArticulos,
+        this.params,
+      )
       .subscribe({
         next: (resp) => {
           this.products = resp.data.products;
@@ -162,11 +166,6 @@ export class ProductoComponent implements OnInit {
           this.productTmp.costo_imp + this.productTmp.costo_neto,
         );
       }
-    }
-  }
-  addProductEnter(event: any) {
-    if (event.keyCode === 13) {
-      this.addProduct();
     }
   }
 }

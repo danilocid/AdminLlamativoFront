@@ -28,7 +28,7 @@ export class AlertModalComponent implements OnInit, OnDestroy {
 
   countdown = 5;
   progressWidth = 100;
-  private timer: any;
+  private timer: ReturnType<typeof setInterval> | null = null;
   private startTime = 0;
   private duration = 5000;
 

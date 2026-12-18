@@ -13,6 +13,7 @@ import { MovementType } from 'src/app/shared/models/inventory.model';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 import { esCantidadValida } from 'src/app/home/ventas/crear/venta.utils';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -29,14 +30,14 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
   productForm!: FormGroup;
   movementForm!: FormGroup;
 
-  columns: TableColumn[] = [
+  columns: TableColumn<ProductInventory>[] = [
     { key: 'id', label: 'Id', sortable: true },
     { key: 'descripcion', label: 'Descripcion', sortable: true },
     {
       key: 'costo',
       label: 'Costo',
       sortable: true,
-      format: (value: any, row: ProductInventory) =>
+      format: (_value, row) =>
         new Intl.NumberFormat('es-CL', {
           style: 'currency',
           currency: 'CLP',
@@ -78,12 +79,8 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
       obs: ['', [Validators.required]],
     });
 
-    this.api.get(ApiRequest.getMovimientos).subscribe({
+    this.api.get<ApiResponse<MovementType[]>>(ApiRequest.getMovimientos).subscribe({
       next: (resp) => {
-        if (resp.status === 401 || resp.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
         this.movementTypes = resp.data;
         this.spinner.hide();
       },
@@ -116,7 +113,9 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
     const params = {
       param: term ? term : '',
     };
-    this.busqueda = this.api.getWithParams(ApiRequest.getArticulos, params).subscribe({
+    this.busqueda = this.api
+      .getWithParams<ApiResponse<{ products: Product[] }>>(ApiRequest.getArticulos, params)
+      .subscribe({
       next: (resp) => {
         this.products = resp.data.products;
         this.spinner.hide();
@@ -168,11 +167,7 @@ export class NewInventoryComponent implements OnInit, OnDestroy {
     this.guardando = true;
     this.spinner.show();
     this.api.post(ApiRequest.getAllInventory, body).subscribe({
-      next: (resp) => {
-        if (resp.status === 401 || resp.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
+      next: () => {
         this.spinner.hide();
         this.alertSV.alertBasic('Exito', 'Ajuste creado', 'success');
         // `guardando` queda en true hasta recargar: el ajuste ya existe

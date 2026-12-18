@@ -5,6 +5,7 @@ import { SaleExtraCost } from 'src/app/shared/models/sale-extra-cost.model';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -35,10 +36,14 @@ export class ExtraSalesCostModalComponent implements OnInit {
   }
 
   getLastExtraCostsByProduct() {
-    this.api.get(ApiRequest.getLastExtraCostsByProduct + this.productId).subscribe({
+    this.api
+      .get<ApiResponse<{ id: number; name: string; monto: number }[]>>(
+        ApiRequest.getLastExtraCostsByProduct + this.productId,
+      )
+      .subscribe({
       next: (resp) => {
         if (resp.data) {
-          resp.data.forEach((item: any) => {
+          resp.data.forEach((item) => {
             this.lastExtraCosts.set(item.id, item.monto);
           });
         }
@@ -52,7 +57,7 @@ export class ExtraSalesCostModalComponent implements OnInit {
 
   getExtraCosts() {
     this.spinner.show('modalSpinner');
-    this.api.get(ApiRequest.getExtraCosts).subscribe({
+    this.api.get<ApiResponse<SaleExtraCost[]>>(ApiRequest.getExtraCosts).subscribe({
       next: (resp) => {
         this.extraCosts = resp.data;
         if (this.extraCosts.length === 0) {
@@ -88,7 +93,7 @@ export class ExtraSalesCostModalComponent implements OnInit {
     this.activeModal.close(extraCosts);
   }
 
-  isValidField(field: any) {
+  isValidField(field: string) {
     return (
       this.extraCostForm.get(field)?.touched &&
       this.extraCostForm.get(field)?.invalid

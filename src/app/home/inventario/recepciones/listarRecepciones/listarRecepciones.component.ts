@@ -4,7 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ApiRequest } from 'src/app/shared/constants';
 import { Reception } from 'src/app/shared/models/receptions.model';
-import { ApiService } from 'src/app/shared/services/ApiService';
+import { ApiService, ParametrosConsulta } from 'src/app/shared/services/ApiService';
 import {
   TableColumn,
   DataRequestEvent,
@@ -13,6 +13,7 @@ import {
   ListState,
   ListStateService,
 } from 'src/app/shared/services/list-state.service';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -84,7 +85,7 @@ export class ListarRecepcionesComponent implements OnInit {
   ngOnInit() {
     this.apiService = new ApiService(this.http);
 
-    const state = this.listStateSV.load(
+    const state = this.listStateSV.load<{ searchTerm: string }>(
       ListarRecepcionesComponent.LIST_STATE_KEY,
     );
     this.searchTerm = state?.extra?.['searchTerm'] ?? '';
@@ -99,7 +100,7 @@ export class ListarRecepcionesComponent implements OnInit {
       fecha: 'fecha',
     };
 
-    const params: any = {
+    const params: ParametrosConsulta = {
       page: event.page,
       param: this.searchTerm || '',
       order: columnMap[event.sortColumn] || 'id',
@@ -117,10 +118,13 @@ export class ListarRecepcionesComponent implements OnInit {
     });
 
     this.apiService
-      .getWithParams(ApiRequest.getRecepciones, params)
+      .getWithParams<ApiResponse<Reception[]> & { total: number }>(
+        ApiRequest.getRecepciones,
+        params,
+      )
       .subscribe((response) => {
         this.recepciones = response.data;
-        this.totalRecords = +response.total;
+        this.totalRecords = response.total ?? 0;
         this.loading = false;
       });
   }

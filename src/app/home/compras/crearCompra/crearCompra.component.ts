@@ -12,6 +12,7 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiRequest } from 'src/app/shared/constants';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { ApiResponse, DocumentType, Entidad, PurchaseType } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -24,9 +25,9 @@ export class CrearCompraComponent implements OnInit, OnChanges {
   @Output() cerrado = new EventEmitter<boolean>();
 
   compraForm!: FormGroup;
-  proveedores: any[] = [];
-  tiposCompra: any[] = [];
-  tiposDocumento: any[] = [];
+  proveedores: Entidad[] = [];
+  tiposCompra: PurchaseType[] = [];
+  tiposDocumento: DocumentType[] = [];
 
   constructor(
     readonly fb: FormBuilder,
@@ -65,24 +66,24 @@ export class CrearCompraComponent implements OnInit, OnChanges {
       if (loaded >= total) this.spinner.hide();
     };
 
-    this.api.get(ApiRequest.getProveedores).subscribe({
-      next: (res: any) => {
+    this.api.get<ApiResponse<Entidad[]>>(ApiRequest.getProveedores).subscribe({
+      next: (res) => {
         this.proveedores = res.data;
         done();
       },
       error: () => done(),
     });
 
-    this.api.get(ApiRequest.getComprasTipo).subscribe({
-      next: (res: any) => {
+    this.api.get<ApiResponse<PurchaseType[]>>(ApiRequest.getComprasTipo).subscribe({
+      next: (res) => {
         this.tiposCompra = res.data;
         done();
       },
       error: () => done(),
     });
 
-    this.api.get(ApiRequest.getTipoDocumento).subscribe({
-      next: (res: any) => {
+    this.api.get<ApiResponse<DocumentType[]>>(ApiRequest.getTipoDocumento).subscribe({
+      next: (res) => {
         this.tiposDocumento = res.data;
         done();
       },

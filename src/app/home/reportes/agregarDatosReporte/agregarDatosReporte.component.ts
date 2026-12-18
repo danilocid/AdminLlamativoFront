@@ -6,6 +6,7 @@ import { ApiRequest } from 'src/app/shared/constants';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiError, ApiResponse, ReportDataType } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -20,7 +21,7 @@ export class AgregarDatosReporteComponent implements OnInit {
   @Input() year = 2024;
 
   tipoDatoForm!: FormGroup;
-  results: any[] = [];
+  results: ReportDataType[] = [];
   private apiService!: ApiService;
 
   constructor(
@@ -53,7 +54,7 @@ export class AgregarDatosReporteComponent implements OnInit {
     this.show = false;
     window.location.reload();
   }
-  isValidField(field: any) {
+  isValidField(field: string) {
     return (
       this.tipoDatoForm.get(field)?.touched &&
       this.tipoDatoForm.get(field)?.invalid
@@ -80,14 +81,14 @@ export class AgregarDatosReporteComponent implements OnInit {
       this.spinner.show();
       this.apiService = new ApiService(this.http);
       this.apiService.post(ApiRequest.getReportData, body).subscribe({
-        next: (result: any) => {
+        next: (result) => {
           this.spinner.hide();
           this.as.alertBasic('Exito', result.serverResponseMessage, 'success');
           setTimeout(() => {
             this.cerrarModal();
           }, 3000);
         },
-        error: (error: any) => {
+        error: (error: ApiError) => {
           console.warn(error);
           this.as.alertBasic('Error', mensajeDeError(error, 'No se pudieron guardar los datos del reporte'), 'error');
           this.spinner.hide();
@@ -95,7 +96,7 @@ export class AgregarDatosReporteComponent implements OnInit {
       });
     }
   }
-  formDataType(item: any) {
+  formDataType(item: ReportDataType) {
     if (item.isNumber) {
       return 'number';
     } else {
@@ -105,31 +106,31 @@ export class AgregarDatosReporteComponent implements OnInit {
   getReportDataTypes() {
     this.apiService = new ApiService(this.http);
     this.apiService
-      .getWithParams(ApiRequest.getTipoDatosReportes, {
+      .getWithParams<ApiResponse<ReportDataType[]>>(ApiRequest.getTipoDatosReportes, {
         activo: 1,
       })
       .subscribe({
-        next: (result: any) => {
+        next: (result) => {
           this.results = result.data;
           //console.table(this.results);
           if (this.results.length != 0) {
-            this.results.forEach((element: any) => {
+            this.results.forEach((element) => {
               // console.log(element);
               if (element.isNumber) {
                 this.tipoDatoForm.addControl(
-                  element.id,
+                  String(element.id),
                   this.fb.control('', [Validators.required, Validators.min(0)])
                 );
               } else {
                 this.tipoDatoForm.addControl(
-                  element.id,
+                  String(element.id),
                   this.fb.control('', [Validators.required])
                 );
               }
             });
           }
         },
-        error: (error: any) => {
+        error: (error: ApiError) => {
           console.warn(error);
           this.as.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los tipos de dato'), 'error');
           this.spinner.hide();

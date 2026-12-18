@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ApiService } from 'src/app/shared/services/ApiService';
+import { ApiService, ParametrosConsulta } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { HttpClient } from '@angular/common/http';
 import { Product } from '../../../shared/models/product.model';
@@ -15,6 +15,7 @@ import {
 } from 'src/app/shared/services/list-state.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { abrirModalEtiquetas } from '../label-modal/label-modal.component';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -95,7 +96,12 @@ export class ArticulosComponent implements OnInit {
   ngOnInit() {
     this.apiService = new ApiService(this.http);
 
-    const state = this.listStateSV.load(ArticulosComponent.LIST_STATE_KEY);
+    const state = this.listStateSV.load<{
+      searchTerm: string;
+      active: boolean;
+      stock: boolean;
+      includeDeprecated: boolean;
+    }>(ArticulosComponent.LIST_STATE_KEY);
     if (state?.extra) {
       this.searchTerm = state.extra['searchTerm'] ?? '';
       this.active = state.extra['active'] ?? this.active;
@@ -119,7 +125,7 @@ export class ArticulosComponent implements OnInit {
       publicado: 'publicado',
     };
 
-    const params: any = {
+    const params: ParametrosConsulta = {
       page: event.page,
       param: this.searchTerm || '',
       order: columnMap[event.sortColumn] || 'id',
@@ -145,7 +151,10 @@ export class ArticulosComponent implements OnInit {
     });
 
     this.apiService
-      .getWithParams(ApiRequest.getArticulos, params)
+      .getWithParams<ApiResponse<{ products: Product[]; count: number }>>(
+        ApiRequest.getArticulos,
+        params,
+      )
       .subscribe((response) => {
         this.products = response.data.products || [];
         this.totalRecords = +response.data.count || 0;

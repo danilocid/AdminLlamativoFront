@@ -6,3 +6,23 @@ export interface ProductInventory {
   salidas: number;
   descripcion: string;
 }
+
+/** Proyección de cuándo se emite la boleta objetivo (`GET /products/inventory`) */
+export interface ProyeccionBoleta {
+  target: number;
+  current: number;
+  remaining: number;
+  avgDaysBetween: number | null;
+  daysRemaining: number | null;
+  estimatedDate: string | null;
+  reached: boolean;
+}
+
+/** Resumen del inventario valorizado que muestra el dashboard */
+export interface ResumenInventario {
+  totalUnits: number;
+  totalCost: number;
+  totalSale: number;
+  totalProfit: number;
+  boleta: ProyeccionBoleta | null;
+}

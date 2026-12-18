@@ -112,7 +112,7 @@ describe('SimpleTableComponent', () => {
     const columnWithGetter: TableColumn = {
       key: 'test',
       label: 'Test',
-      valueGetter: (row) => row.name.toUpperCase(),
+      valueGetter: (row: { name: string }) => row.name.toUpperCase(),
     };
 
     const result = component.formatCell(mockData[0], columnWithGetter);

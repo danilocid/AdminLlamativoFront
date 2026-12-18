@@ -1,6 +1,13 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { ApiResponse } from '../models/api-response.model';
+
+/** Parámetros de query que acepta HttpClient */
+export type ParametrosConsulta = Record<
+  string,
+  string | number | boolean | readonly (string | number | boolean)[]
+>;
 
 /** Opciones extra de una petición (p. ej. `{ context: sinAlertaGlobal() }`) */
 export interface ApiRequestOptions {
@@ -16,7 +23,7 @@ export interface ApiRequestOptions {
 export class ApiService {
   constructor(readonly http: HttpClient) {}
 
-  post<T = any>(
+  post<T = ApiResponse>(
     url: string,
     body: object,
     options: ApiRequestOptions = {},
@@ -24,29 +31,29 @@ export class ApiService {
     return this.http.post<T>(url, body, options);
   }
 
-  patch<T = any>(
+  patch<T = ApiResponse>(
     url: string,
-    body: any,
+    body: object,
     options: ApiRequestOptions = {},
   ): Observable<T> {
     return this.http.patch<T>(url, body, options);
   }
 
-  put<T = any>(
+  put<T = ApiResponse>(
     url: string,
-    body: any,
+    body: object,
     options: ApiRequestOptions = {},
   ): Observable<T> {
     return this.http.put<T>(url, body, options);
   }
 
-  get<T = any>(url: string, options: ApiRequestOptions = {}): Observable<T> {
+  get<T = ApiResponse>(url: string, options: ApiRequestOptions = {}): Observable<T> {
     return this.http.get<T>(url, options);
   }
 
-  getWithParams<T = any>(
+  getWithParams<T = ApiResponse>(
     url: string,
-    params: any,
+    params: ParametrosConsulta,
     options: ApiRequestOptions = {},
   ): Observable<T> {
     return this.http.get<T>(url, { ...options, params });

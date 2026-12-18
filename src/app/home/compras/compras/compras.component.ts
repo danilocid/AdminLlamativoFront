@@ -12,6 +12,7 @@ import {
   ListStateService,
 } from 'src/app/shared/services/list-state.service';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiResponse, Purchase } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -23,10 +24,10 @@ export class ComprasComponent implements OnInit {
   /** Clave en localStorage donde se guarda el estado de este listado */
   static readonly LIST_STATE_KEY = 'compras';
 
-  compras: any[] = [];
-  compra: any;
-  month: any;
-  year: any;
+  compras: Purchase[] = [];
+  compra: Purchase | null = null;
+  month!: number;
+  year!: number;
   yearList: number[] = [];
   dateForm!: FormGroup;
   showModal = false;
@@ -37,20 +38,20 @@ export class ComprasComponent implements OnInit {
   /** Último estado emitido por la tabla (página, orden, búsqueda) */
   private tableState: ListState | null = null;
 
-  columns: TableColumn[] = [
+  columns: TableColumn<Purchase>[] = [
     { key: 'id', label: 'Id', sortable: true },
     {
       key: 'proveedor.nombre',
       label: 'Proveedor',
       sortable: true,
-      format: (value: any, row: any) =>
+      format: (_value, row) =>
         `${row.proveedor.nombre} (${row.proveedor.rut})`,
     },
     {
       key: 'documento',
       label: 'Documento',
       sortable: true,
-      format: (value: any, row: any) =>
+      format: (_value, row) =>
         `${row.tipo_documento.tipo} - ${row.documento}`,
     },
     {
@@ -63,7 +64,7 @@ export class ComprasComponent implements OnInit {
       key: 'monto',
       label: 'Monto',
       sortable: true,
-      format: (value: any, row: any) =>
+      format: (_value, row) =>
         '$' +
         new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 }).format(
           row.monto_neto_documento + row.monto_imp_documento,
@@ -73,7 +74,7 @@ export class ComprasComponent implements OnInit {
       key: 'costo',
       label: 'Costo',
       sortable: true,
-      format: (value: any, row: any) =>
+      format: (_value, row) =>
         '$' +
         new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 }).format(
           row.costo_neto_documento + row.costo_imp_documento,
@@ -98,7 +99,9 @@ export class ComprasComponent implements OnInit {
   ngOnInit() {
     this.spinner.show();
 
-    const state = this.listStateSV.load(ComprasComponent.LIST_STATE_KEY);
+    const state = this.listStateSV.load<{ month: number; year: number }>(
+      ComprasComponent.LIST_STATE_KEY,
+    );
     const date = new Date();
     const currentYear = date.getFullYear();
     this.month = state?.extra?.['month'] ?? date.getMonth() + 1;
@@ -120,15 +123,12 @@ export class ComprasComponent implements OnInit {
   getCompras() {
     this.saveState();
     this.api
-      .getWithParams(ApiRequest.getComprasFromDb, {
+      .getWithParams<ApiResponse<Purchase[]>>(ApiRequest.getComprasFromDb, {
         month: this.month,
         year: this.year,
       })
       .subscribe({
         next: (resp) => {
-          if (resp.status === 401 || resp.status === 403) {
-            this.router.navigateByUrl('/login');
-          }
           this.compras = resp.data;
           this.spinner.hide();
         },
@@ -143,7 +143,7 @@ export class ComprasComponent implements OnInit {
       });
   }
 
-  editCompra(compra: any) {
+  editCompra(compra: Purchase) {
     this.showModal = true;
     this.compra = compra;
   }

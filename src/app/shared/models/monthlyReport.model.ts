@@ -1,3 +1,5 @@
+import { Purchase } from './purchase.model';
+
 export interface SalesData {
   id: number;
   name: string;
@@ -58,11 +60,75 @@ export interface MonthlyReportResponse {
   data: SalesResponse;
 }
 
+/** Tipo de dato de reporte (`tipo_dato_resumen`) */
+export interface ReportDataType {
+  id: number;
+  dato: string;
+  orden: number;
+  activo: boolean;
+  isNumber: boolean;
+  /** Columna tinyint: llega como 0/1 */
+  isMoney: boolean | number;
+}
+
+/** Dato de reporte cargado para un mes (`datos_resumen`) */
+export interface ReportData {
+  id: number;
+  mes: number;
+  año: number;
+  reportDataType: ReportDataType;
+  /** Se guarda como texto (varchar) */
+  dato: string;
+}
+
+/** Cantidad y montos de compras de un mes */
+export interface TotalesComprasMes {
+  count: number;
+  total: number;
+  totalCost: number;
+}
+
+/** `GET /purchases/report`: compras del mes y totales contra el mes anterior */
+export interface PurchasesReport {
+  purchases: Purchase[];
+  totals: {
+    currentMonth: TotalesComprasMes;
+    previousMonth: TotalesComprasMes;
+  };
+}
+
+export interface PurchasesTotals {
+  currentMonthCount: number;
+  currentMonthTotal: number;
+  currentMonthTotalCost: number;
+  previousMonthCount: number;
+  previousMonthTotal: number;
+  previousMonthTotalCost: number;
+}
+
+export interface RecepcionesTotals {
+  count: number;
+  costoNeto: number;
+  costoImp: number;
+  costoTotal: number;
+  unidades: number;
+}
+
+export interface AjustesTotals {
+  count: number;
+  entradas: number;
+  salidas: number;
+  costoNeto: number;
+  costoImp: number;
+  costoTotal: number;
+}
+
 export interface ReportDataItem {
   title: string;
-  value: number;
+  /** Número si el dato es numérico; el texto tal cual si no */
+  value: number | string;
   isMoney: boolean;
-  previousValue?: number;
+  previousValue?: number | string;
   variation?: number;
   hasComparison?: boolean;
 }

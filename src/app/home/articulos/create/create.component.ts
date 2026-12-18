@@ -9,6 +9,7 @@ import { Product } from 'src/app/shared/models/product.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -76,7 +77,7 @@ export class CreateComponent implements OnInit {
 
   getProduct() {
     this.apiService
-      .get(ApiRequest.getArticulos + '/' + this.idProducto)
+      .get<ApiResponse<Product>>(ApiRequest.getArticulos + '/' + this.idProducto)
       .subscribe({
         next: (resp) => {
           this.producto = resp.data;

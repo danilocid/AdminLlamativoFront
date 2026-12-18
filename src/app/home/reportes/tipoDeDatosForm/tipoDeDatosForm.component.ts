@@ -11,6 +11,7 @@ import {
   esRespuestaDeError,
   mensajeDeError,
 } from 'src/app/shared/models/api-response.model';
+import { ReportDataType } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -21,7 +22,7 @@ import {
 })
 export class TipoDeDatosFormComponent implements OnInit, OnChanges {
   @Input() show = false;
-  @Input() tipoDato: any;
+  @Input() tipoDato: ReportDataType | null = null;
   idTipoDato = 0;
   tipoDatoForm!: FormGroup;
   private apiService!: ApiService;
@@ -119,7 +120,7 @@ export class TipoDeDatosFormComponent implements OnInit, OnChanges {
       this.apiService
         .post(ApiRequest.getTipoDatosReportes, body)
         .subscribe({
-          next: (result: any) => {
+          next: (result) => {
             this.as.alertBasic('Exito', result.serverResponseMessage, 'success');
             this.spinner.hide();
             setTimeout(() => {

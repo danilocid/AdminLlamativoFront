@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiResponse, ListadoVentasMl, VentaMl } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -15,7 +16,7 @@ import { mensajeDeError } from 'src/app/shared/models/api-response.model';
   styleUrls: [],
 })
 export class ListarVentasMlComponent implements OnInit {
-  ventas: any[] = [];
+  ventas: VentaMl[] = [];
   loading = false;
   syncing = false;
   currentPage = 1;
@@ -26,7 +27,7 @@ export class ListarVentasMlComponent implements OnInit {
   filtroPaquete = '';
   mostrarModalAsociar = false;
   mostrarModalVincular = false;
-  ventaMlSeleccionada: any = null;
+  ventaMlSeleccionada: VentaMl | null = null;
 
   constructor(
     readonly titleService: Title,
@@ -53,8 +54,8 @@ export class ListarVentasMlComponent implements OnInit {
       url += `&paquete=${encodeURIComponent(this.filtroPaquete.trim())}`;
     }
 
-    this.api.get(url).subscribe({
-      next: (resp: any) => {
+    this.api.get<ListadoVentasMl>(url).subscribe({
+      next: (resp) => {
         this.spinner.hide();
         this.loading = false;
         if (resp.serverResponseCode === 200) {
@@ -76,8 +77,13 @@ export class ListarVentasMlComponent implements OnInit {
     this.syncing = true;
     this.spinner.show();
 
-    this.api.get(ApiRequest.syncSalesMl, { context: sinAlertaGlobal() }).subscribe({
-      next: (resp: any) => {
+    this.api
+      .get<ApiResponse<{ total: number; nuevas: number; actualizadas: number }>>(
+        ApiRequest.syncSalesMl,
+        { context: sinAlertaGlobal() },
+      )
+      .subscribe({
+      next: (resp) => {
         this.spinner.hide();
         this.syncing = false;
         if (resp.serverResponseCode === 200) {
@@ -132,7 +138,7 @@ export class ListarVentasMlComponent implements OnInit {
     }).format(value);
   }
 
-  formatDate(date: Date): string {
+  formatDate(date: Date | string | null): string {
     if (!date) return '-';
     const d = new Date(date);
     return d.toLocaleDateString('es-CL', {
@@ -155,19 +161,19 @@ export class ListarVentasMlComponent implements OnInit {
     this.loadVentas();
   }
 
-  countProductos(venta: any): number {
+  countProductos(venta: VentaMl): number {
     if (!venta.detalles || !Array.isArray(venta.detalles)) return 0;
-    return venta.detalles.reduce((sum: number, d: any) => {
+    return venta.detalles.reduce((sum, d) => {
       return sum + (Array.isArray(d.productos) ? d.productos.length : 0);
     }, 0);
   }
 
-  abrirModalAsociar(venta: any): void {
+  abrirModalAsociar(venta: VentaMl): void {
     this.ventaMlSeleccionada = venta;
     this.mostrarModalAsociar = true;
   }
 
-  abrirModalVincular(venta: any): void {
+  abrirModalVincular(venta: VentaMl): void {
     this.ventaMlSeleccionada = venta;
     this.mostrarModalVincular = true;
   }

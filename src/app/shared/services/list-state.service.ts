@@ -4,14 +4,17 @@ import { Injectable } from '@angular/core';
  * Estado visual de un listado (tabla): página, orden, búsqueda y tamaño de página.
  * Se persiste en localStorage para poder restaurarlo al volver desde un detalle.
  */
-export interface ListState {
+/** Filtros propios de un listado, tal como se guardan en localStorage */
+export type ExtraListado = Record<string, string | number | boolean>;
+
+export interface ListState<E extends object = ExtraListado> {
   page: number;
   pageSize?: number;
   sortColumn?: string;
   sortDirection?: 'asc' | 'desc' | '';
   searchTerm?: string;
   /** Parámetros propios del listado (filtros, fechas, etc.) */
-  extra?: Record<string, any>;
+  extra?: Partial<E>;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -34,8 +37,11 @@ export class ListStateService {
     }
   }
 
-  /** Devuelve el estado guardado o null si no existe o está corrupto. */
-  load(key: string): ListState | null {
+  /**
+   * Devuelve el estado guardado o null si no existe o está corrupto.
+   * `E` es la forma de `extra` que guardó ese listado (no se valida).
+   */
+  load<E extends object = ExtraListado>(key: string): ListState<E> | null {
     try {
       const raw = localStorage.getItem(ListStateService.PREFIX + key);
       if (!raw) {
@@ -47,7 +53,7 @@ export class ListStateService {
         return null;
       }
 
-      return parsed as ListState;
+      return parsed as ListState<E>;
     } catch {
       return null;
     }

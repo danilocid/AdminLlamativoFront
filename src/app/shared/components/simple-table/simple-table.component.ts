@@ -11,13 +11,18 @@ import {
 } from '@angular/core';
 import { ListState } from 'src/app/shared/services/list-state.service';
 
-export interface TableColumn {
+/**
+ * Columna de la tabla. `format` y `valueGetter` se declaran como métodos para
+ * que una columna escrita para un tipo de fila (`(row: Product) => ...`) sirva
+ * en `TableColumn[]` sin repetir el tipo en cada listado.
+ */
+export interface TableColumn<T extends object = object> {
   key: string;
   label: string;
   sortable?: boolean;
   type?: 'text' | 'number' | 'date' | 'currency';
-  format?: (value: any, row: any) => string;
-  valueGetter?: (row: any) => any;
+  format?(value: unknown, row: T): string;
+  valueGetter?(row: T): unknown;
 }
 
 export interface SortEvent {
@@ -45,9 +50,13 @@ export interface DataRequestEvent {
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./simple-table.component.scss'],
 })
-export class SimpleTableComponent implements OnChanges, OnInit {
-  @Input() data: any[] = [];
-  @Input() columns: TableColumn[] = [];
+export class SimpleTableComponent<T extends object = object>
+  implements OnChanges, OnInit
+{
+  @Input() data: T[] = [];
+  // NoInfer: el tipo de fila se deduce solo de [data]; si no, las columnas
+  // declaradas como `TableColumn[]` lo dejarían en `object`
+  @Input() columns: TableColumn<NoInfer<T>>[] = [];
   @Input() pageSize = 10;
   @Input() showSearch = true;
   @Input() showPagination = true;
@@ -55,9 +64,9 @@ export class SimpleTableComponent implements OnChanges, OnInit {
   @Input() showViewButton = true;
   @Input() showEditButton = true;
   @Input() showDeleteButton = false;
-  @Input() rowLink?: (row: any) => string;
+  @Input() rowLink?: (row: NoInfer<T>) => string;
   /** Botones extra en la columna Acciones; recibe la fila como `$implicit` */
-  @Input() extraActions?: TemplateRef<{ $implicit: any }>;
+  @Input() extraActions?: TemplateRef<{ $implicit: NoInfer<T> }>;
 
   get showActions(): boolean {
     return (
@@ -81,9 +90,9 @@ export class SimpleTableComponent implements OnChanges, OnInit {
    */
   @Input() initialState: ListState | null = null;
 
-  @Output() view = new EventEmitter<any>();
-  @Output() edit = new EventEmitter<any>();
-  @Output() delete = new EventEmitter<any>();
+  @Output() view = new EventEmitter<T>();
+  @Output() edit = new EventEmitter<T>();
+  @Output() delete = new EventEmitter<T>();
   @Output() sortChange = new EventEmitter<SortEvent>();
   @Output() pageChange = new EventEmitter<PageEvent>();
   @Output() dataRequest = new EventEmitter<DataRequestEvent>();
@@ -95,8 +104,8 @@ export class SimpleTableComponent implements OnChanges, OnInit {
   sortDirection: 'asc' | 'desc' = 'desc';
   currentPage = 1;
 
-  filteredData: any[] = [];
-  paginatedData: any[] = [];
+  filteredData: T[] = [];
+  paginatedData: T[] = [];
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data']) {
@@ -162,8 +171,8 @@ export class SimpleTableComponent implements OnChanges, OnInit {
     });
   }
 
-  trackByFn = (index: number, item: any) => {
-    return item[this.trackByKey] ?? index;
+  trackByFn = (index: number, item: T) => {
+    return this.getNestedValue(item, this.trackByKey) ?? index;
   };
 
   onSearch(): void {
@@ -236,7 +245,7 @@ export class SimpleTableComponent implements OnChanges, OnInit {
       result = result.filter((row) =>
         this.columns.some((col) => {
           const value = this.getNestedValue(row, col.key);
-          return value?.toString().toLowerCase().includes(term);
+          return value != null && String(value).toLowerCase().includes(term);
         }),
       );
     }
@@ -244,8 +253,17 @@ export class SimpleTableComponent implements OnChanges, OnInit {
     // Ordenar
     if (this.sortColumn) {
       result.sort((a, b) => {
-        const valueA = this.getNestedValue(a, this.sortColumn);
-        const valueB = this.getNestedValue(b, this.sortColumn);
+        // Los valores de una misma columna son del mismo tipo (texto o número)
+        const valueA = this.getNestedValue(a, this.sortColumn) as
+          | string
+          | number
+          | null
+          | undefined;
+        const valueB = this.getNestedValue(b, this.sortColumn) as
+          | string
+          | number
+          | null
+          | undefined;
 
         let comparison = 0;
         if (valueA == null) comparison = 1;
@@ -264,7 +282,7 @@ export class SimpleTableComponent implements OnChanges, OnInit {
     this.paginatedData = result.slice(start, start + this.pageSize);
   }
 
-  formatCell(row: any, col: TableColumn): string {
+  formatCell(row: T, col: TableColumn<T>): string {
     // Si hay valueGetter, usarlo para obtener el valor
     if (col.valueGetter) {
       const result = col.valueGetter(row);
@@ -284,18 +302,25 @@ export class SimpleTableComponent implements OnChanges, OnInit {
         return new Intl.NumberFormat('es-CL', {
           style: 'currency',
           currency: 'CLP',
-        }).format(value);
+        }).format(Number(value));
       case 'date':
-        return new Date(value).toLocaleDateString('es-CL');
+        return new Date(value as string | number).toLocaleDateString('es-CL');
       case 'number':
-        return new Intl.NumberFormat('es-CL').format(value);
+        return new Intl.NumberFormat('es-CL').format(Number(value));
       default:
         return String(value);
     }
   }
 
-  private getNestedValue(obj: any, path: string): any {
-    return path.split('.').reduce((o, key) => o?.[key], obj);
+  /** Valor de `path` en la fila; admite rutas anidadas (`proveedor.nombre`) */
+  private getNestedValue(obj: object, path: string): unknown {
+    return path
+      .split('.')
+      .reduce<unknown>(
+        (o, key) =>
+          o == null ? undefined : (o as Record<string, unknown>)[key],
+        obj,
+      );
   }
 
   get totalPages(): number {

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { configurarFuentesPdf } from 'src/app/shared/utils/fuentes-pdf';
 import JsBarcode from 'jsbarcode';
+import type { NodoPdf } from 'pdfmake/build/pdfmake';
 
 /**
  * Código de barras CODE128 como SVG (vectorial).
@@ -197,7 +198,7 @@ export class EtiquetasPdfService {
     productName: string,
     barcodeText: string,
     quantity: number
-  ): any {
+  ): NodoPdf {
     const labelWidth = ETIQUETA_MM.ancho * MM_A_PUNTOS;
     const labelHeight = ETIQUETA_MM.alto * MM_A_PUNTOS;
 

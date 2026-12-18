@@ -14,6 +14,7 @@ import {
   esRespuestaDeError,
   mensajeDeError,
 } from 'src/app/shared/models/api-response.model';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -38,7 +39,7 @@ export class VerInventarioComponent implements OnInit {
   articulos: InventoryDetail[] = [];
   date = new Date();
 
-  columns: TableColumn[] = [
+  columns: TableColumn<InventoryDetail>[] = [
     { key: 'producto.cod_interno', label: 'Codigo', sortable: true },
     { key: 'producto.descripcion', label: 'Articulo', sortable: true },
     { key: 'entradas', label: 'IN', sortable: true, type: 'number' },
@@ -47,7 +48,7 @@ export class VerInventarioComponent implements OnInit {
       key: 'costo_total',
       label: 'Costo total',
       sortable: true,
-      format: (value: any, row: InventoryDetail) =>
+      format: (_value, row) =>
         '$' +
         new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 }).format(
           (row.costo_neto + row.costo_imp) * (row.entradas + row.salidas),
@@ -70,7 +71,9 @@ export class VerInventarioComponent implements OnInit {
 
   ngOnInit(): void {
     this.api
-      .get(ApiRequest.getAllInventory + '/' + this.idInventario)
+      .get<ApiResponse<Inventory> & { inventoryDetails: InventoryDetail[] }>(
+        ApiRequest.getAllInventory + '/' + this.idInventario,
+      )
       .subscribe({
         next: (resp) => {
           // Backend anterior a v2.0.25: el "no encontrado" llegaba como 200 con serverResponseCode 404

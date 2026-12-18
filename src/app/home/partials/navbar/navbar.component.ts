@@ -14,6 +14,7 @@ import { Notification } from 'src/app/shared/models/notification.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { AuthService } from 'src/app/shared/services/auth.service';
 import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
+import { ApiResponse } from 'src/app/shared/models';
 
 /** Cada cuánto se refrescan las notificaciones mientras la pestaña está visible */
 export const INTERVALO_NOTIFICACIONES_MS = 2 * 60 * 1000;
@@ -168,7 +169,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
 
     this.apiService
-      .get(
+      .get<ApiResponse<Notification[]>>(
         ApiRequest.getNotificaciones,
         silencioso ? { context: sinAlertaGlobal() } : undefined,
       )

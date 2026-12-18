@@ -18,12 +18,19 @@ import {
   ETIQUETA_MM,
   EtiquetasPdfService,
 } from '../verArticulos/etiquetas-pdf.service';
+import { Product } from 'src/app/shared/models';
+
+/** Lo que necesita el modal de un producto para imprimir su etiqueta */
+export type ProductoEtiqueta = Pick<Product, 'descripcion' | 'cod_barras'>;
 
 /** Máximo de etiquetas por impresión (una por página) */
 const MAX_ETIQUETAS = 100;
 
 /** Abre el modal de etiquetas para un producto (listado y detalle). */
-export function abrirModalEtiquetas(modalService: NgbModal, producto: any) {
+export function abrirModalEtiquetas(
+  modalService: NgbModal,
+  producto: ProductoEtiqueta,
+) {
   const modalRef = modalService.open(LabelModalComponent, {
     centered: true,
     backdrop: false,
@@ -51,8 +58,7 @@ export function abrirModalEtiquetas(modalService: NgbModal, producto: any) {
   styleUrls: ['./label-modal.component.scss'],
 })
 export class LabelModalComponent implements OnInit, OnDestroy {
-  /** Producto con al menos `descripcion` y `cod_barras` */
-  @Input() producto: any;
+  @Input() producto: ProductoEtiqueta | null = null;
 
   readonly maxEtiquetas = MAX_ETIQUETAS;
   readonly tamanoEtiqueta = ETIQUETA_MM;
@@ -131,7 +137,12 @@ export class LabelModalComponent implements OnInit, OnDestroy {
   }
 
   async imprimir(): Promise<void> {
-    if (this.labelForm.invalid || !this.tieneCodigo || this.procesando) {
+    if (
+      !this.producto ||
+      this.labelForm.invalid ||
+      !this.tieneCodigo ||
+      this.procesando
+    ) {
       return;
     }
     const cantidad: number = this.labelForm.value.quantity;
@@ -170,11 +181,12 @@ export class LabelModalComponent implements OnInit, OnDestroy {
         );
       }
       this.activeModal.close({ quantity: cantidad });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error al imprimir etiquetas:', error);
       this.alertSV.alertBasic(
         'Error al imprimir etiquetas',
-        error?.message || String(error) || 'Error desconocido',
+        (error instanceof Error ? error.message : String(error)) ||
+          'Error desconocido',
         'error',
       );
     } finally {

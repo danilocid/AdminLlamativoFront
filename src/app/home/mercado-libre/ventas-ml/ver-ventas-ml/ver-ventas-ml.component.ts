@@ -7,6 +7,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ApiRequest } from 'src/app/shared/constants';
 import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiResponse, VentaMl } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -16,7 +17,7 @@ import { mensajeDeError } from 'src/app/shared/models/api-response.model';
   styleUrls: [],
 })
 export class VerVentasMlComponent implements OnInit {
-  venta: any = null;
+  venta: VentaMl | null = null;
   loading = false;
   mostrarModalAsociar = false;
   mostrarModalVincular = false;
@@ -44,9 +45,11 @@ export class VerVentasMlComponent implements OnInit {
     this.spinner.show();
 
     this.api
-      .get(`${ApiRequest.getVentaMlById}/${id}`, { context: sinAlertaGlobal() })
+      .get<ApiResponse<VentaMl>>(`${ApiRequest.getVentaMlById}/${id}`, {
+        context: sinAlertaGlobal(),
+      })
       .subscribe({
-      next: (resp: any) => {
+      next: (resp) => {
         this.spinner.hide();
         this.loading = false;
         if (resp.serverResponseCode === 200) {
@@ -70,7 +73,7 @@ export class VerVentasMlComponent implements OnInit {
 
   countProductos(): number {
     if (!this.venta?.detalles || !Array.isArray(this.venta.detalles)) return 0;
-    return this.venta.detalles.reduce((sum: number, d: any) => {
+    return this.venta.detalles.reduce((sum, d) => {
       return sum + (Array.isArray(d.productos) ? d.productos.length : 0);
     }, 0);
   }
@@ -86,7 +89,7 @@ export class VerVentasMlComponent implements OnInit {
     }).format(value);
   }
 
-  formatDate(date: Date): string {
+  formatDate(date: Date | string | null): string {
     if (!date) return '-';
     const d = new Date(date);
     return d.toLocaleDateString('es-CL', {
@@ -138,10 +141,10 @@ export class VerVentasMlComponent implements OnInit {
   }
 
   onAsociada(): void {
-    this.loadVenta(this.venta.id);
+    if (this.venta) this.loadVenta(this.venta.id);
   }
 
   onVinculada(): void {
-    this.loadVenta(this.venta.id);
+    if (this.venta) this.loadVenta(this.venta.id);
   }
 }

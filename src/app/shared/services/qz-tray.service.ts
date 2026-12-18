@@ -4,6 +4,7 @@ import * as qz from 'qz-tray';
 import { ApiService } from './ApiService';
 import { ApiRequest } from '../constants';
 import { sinAlertaGlobal } from '../interceptors/error.interceptor';
+import { ApiResponse } from '../models';
 
 export type EstadoQz = 'desconectado' | 'conectando' | 'conectado';
 
@@ -176,7 +177,10 @@ export class QzTrayService {
 
     qz.security.setCertificatePromise((resolve) => {
       firstValueFrom(
-        this.api.get(ApiRequest.qzCertificado, { context: sinAlertaGlobal() }),
+        this.api.get<ApiResponse<{ certificate: string | null }>>(
+          ApiRequest.qzCertificado,
+          { context: sinAlertaGlobal() },
+        ),
       )
         .then((resp) => {
           this.conCertificado = !!resp?.data?.certificate;
@@ -196,7 +200,7 @@ export class QzTrayService {
         return;
       }
       firstValueFrom(
-        this.api.post(
+        this.api.post<ApiResponse<{ signature: string }>>(
           ApiRequest.qzFirmar,
           { request: aFirmar },
           { context: sinAlertaGlobal() },

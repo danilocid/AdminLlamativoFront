@@ -13,6 +13,8 @@ import { TableColumn } from 'src/app/shared/components/simple-table/simple-table
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { configurarFuentesPdf } from 'src/app/shared/utils/fuentes-pdf';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiResponse } from 'src/app/shared/models';
+import type { FilaPdf, NodoTablaPdf } from 'pdfmake/build/pdfmake';
 
 @Component({
   standalone: false,
@@ -55,7 +57,7 @@ export class VerRecepcionComponent implements OnInit {
   };
   productsRecepcion: ReceptionProduct[] = [];
 
-  columns: TableColumn[] = [
+  columns: TableColumn<ReceptionProduct>[] = [
     { key: 'producto.cod_interno', label: 'Codigo interno', sortable: true },
     { key: 'producto.descripcion', label: 'Descripcion', sortable: true },
     { key: 'unidades', label: 'Cantidad', sortable: true, type: 'number' },
@@ -63,7 +65,7 @@ export class VerRecepcionComponent implements OnInit {
       key: 'costo_total',
       label: 'Costo total',
       sortable: true,
-      format: (value: any, row: ReceptionProduct) =>
+      format: (_value, row) =>
         new Intl.NumberFormat('es-CL', {
           style: 'currency',
           currency: 'CLP',
@@ -95,13 +97,14 @@ export class VerRecepcionComponent implements OnInit {
   }
 
   getRecepcionData() {
-    this.api.get(ApiRequest.getRecepciones + '/' + this.idRecepcion).subscribe({
+    this.api
+      .get<ApiResponse<{ reception: Reception; details: ReceptionProduct[] }>>(
+        ApiRequest.getRecepciones + '/' + this.idRecepcion,
+      )
+      .subscribe({
       next: (resp) => {
-        // Formato estándar `{ data: { reception, details } }`; se acepta el
-        // anterior (sin `data`) mientras el backend nuevo se despliega
-        const datos = resp.data ?? resp;
-        this.dataRecepcion = datos.reception;
-        this.productsRecepcion = datos.details;
+        this.dataRecepcion = resp.data.reception;
+        this.productsRecepcion = resp.data.details;
         this.spinner.hide();
       },
       error: (error) => {
@@ -133,7 +136,7 @@ export class VerRecepcionComponent implements OnInit {
     );
 
     // Tabla de productos
-    const productosBody: any[] = [];
+    const productosBody: FilaPdf[] = [];
     productosBody.push([
       { text: 'Código', style: 'tableHeader' },
       { text: 'Descripción', style: 'tableHeader' },
@@ -287,12 +290,12 @@ export class VerRecepcionComponent implements OnInit {
             body: productosBody,
           },
           layout: {
-            fillColor: (rowIndex: number, node: any) => {
+            fillColor: (rowIndex: number, node: NodoTablaPdf) => {
               if (rowIndex === 0) return '#3b82f6';
               if (rowIndex === node.table.body.length - 1) return '#e0f2fe';
               return rowIndex % 2 === 0 ? '#f8fafc' : '#ffffff';
             },
-            hLineWidth: (i: number, node: any) =>
+            hLineWidth: (i: number, node: NodoTablaPdf) =>
               i === 0 || i === 1 || i === node.table.body.length ? 2 : 0.5,
             vLineWidth: () => 0,
             hLineColor: () => '#1e40af',

@@ -17,6 +17,16 @@ export interface MovementType {
   tipo_movimiento: string;
 }
 
+/** Movimiento de stock de un artículo (`detalle_movimientos_articulos`) */
+export interface ProductMovement {
+  id: number;
+  movimiento: MovementType;
+  id_movimiento: number;
+  cantidad: number;
+  user_id: number;
+  createdAt: string;
+}
+
 export interface InventoryDetail {
   id: number;
   costo_neto: number;

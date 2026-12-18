@@ -17,6 +17,7 @@ import {
 } from 'src/app/shared/models/monthlyReport.model';
 import { ListStateService } from 'src/app/shared/services/list-state.service';
 import packageJson from '../../../../../package.json';
+import { AjustesTotals, ApiResponse, Purchase, PurchasesReport, RecepcionesTotals, Reception, ReportData } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -33,7 +34,7 @@ export class ReporteMensualComponent implements OnInit {
   month!: number;
   year!: number;
   data: ReportDataItem[] = [];
-  compras: any[] = [];
+  compras: Purchase[] = [];
   haveData = false;
   private apiService!: ApiService;
   showAddForm = false;
@@ -50,8 +51,8 @@ export class ReporteMensualComponent implements OnInit {
   previousMonthTotal = 0;
   previousMonthTotalCost = 0;
 
-  recepciones: any[] = [];
-  recepcionesTotals = {
+  recepciones: Reception[] = [];
+  recepcionesTotals: RecepcionesTotals = {
     count: 0,
     costoNeto: 0,
     costoImp: 0,
@@ -59,7 +60,7 @@ export class ReporteMensualComponent implements OnInit {
     unidades: 0,
   };
 
-  ajustesTotals = {
+  ajustesTotals: AjustesTotals = {
     count: 0,
     entradas: 0,
     salidas: 0,
@@ -82,7 +83,7 @@ export class ReporteMensualComponent implements OnInit {
   ngOnInit() {
     const date = new Date();
     const currentYear = date.getFullYear();
-    const state = this.listStateSV.load(
+    const state = this.listStateSV.load<{ month: number; year: number }>(
       ReporteMensualComponent.LIST_STATE_KEY,
     );
     // Se restaura el período consultado la última vez
@@ -131,25 +132,25 @@ export class ReporteMensualComponent implements OnInit {
 
     // Ejecutar todas las llamadas en paralelo (incluyendo mes anterior)
     forkJoin({
-      reporteMensual: this.apiService.get(
+      reporteMensual: this.apiService.get<MonthlyReportResponse>(
         `${ApiRequest.getReporteMensual}/${month}/${year}`,
       ),
-      compras: this.apiService.getWithParams(ApiRequest.getComprasReporte, {
-        month,
-        year,
-      }),
-      reportData: this.apiService.get(
+      compras: this.apiService.getWithParams<ApiResponse<PurchasesReport>>(
+        ApiRequest.getComprasReporte,
+        { month, year },
+      ),
+      reportData: this.apiService.get<ApiResponse<ReportData[]>>(
         `${ApiRequest.getReportData}/${month}/${year}`,
       ),
-      reportDataPrevious: this.apiService.get(
+      reportDataPrevious: this.apiService.get<ApiResponse<ReportData[]>>(
         `${ApiRequest.getReportData}/${previousMonth}/${previousYear}`,
       ),
-      recepciones: this.apiService.get(
-        `${ApiRequest.getRecepcionesReporte}/${month}/${year}`,
-      ),
-      ajustes: this.apiService.get(
-        `${ApiRequest.getInventarioReporte}/${month}/${year}`,
-      ),
+      recepciones: this.apiService.get<
+        ApiResponse<{ receptions: Reception[]; totals: RecepcionesTotals }>
+      >(`${ApiRequest.getRecepcionesReporte}/${month}/${year}`),
+      ajustes: this.apiService.get<
+        ApiResponse<{ totals?: AjustesTotals } | null>
+      >(`${ApiRequest.getInventarioReporte}/${month}/${year}`),
     }).subscribe({
       next: (results) => {
         // Actualizar mes y año
@@ -157,16 +158,12 @@ export class ReporteMensualComponent implements OnInit {
         this.year = year;
 
         // Procesar datos de ventas (reporteMensual)
-        const salesResult = results.reporteMensual as MonthlyReportResponse;
+        const salesResult = results.reporteMensual;
         this.salesData = salesResult.data.sales;
         this.salesResponse = salesResult.data;
 
         // Procesar datos de compras
         const comprasResult = results.compras;
-        if (comprasResult.status === 401 || comprasResult.status === 403) {
-          this.router.navigateByUrl('/login');
-          return;
-        }
         this.compras = comprasResult.data.purchases;
         this.currentMonthCount = comprasResult.data.totals.currentMonth.count;
         this.currentMonthTotal = comprasResult.data.totals.currentMonth.total;
@@ -182,12 +179,12 @@ export class ReporteMensualComponent implements OnInit {
         const reportDataPreviousResult = results.reportDataPrevious;
 
         // Crear mapa de datos del mes anterior por tipo
-        const previousDataMap = new Map<string, number>();
+        const previousDataMap = new Map<string, number | string>();
         if (
           reportDataPreviousResult.data &&
           reportDataPreviousResult.data.length > 0
         ) {
-          reportDataPreviousResult.data.forEach((element: any) => {
+          reportDataPreviousResult.data.forEach((element) => {
             const key = element.reportDataType.dato;
             previousDataMap.set(key, element.dato);
           });
@@ -197,7 +194,7 @@ export class ReporteMensualComponent implements OnInit {
           this.haveData = false;
         } else {
           this.haveData = true;
-          reportDataResult.data.forEach((element: any) => {
+          reportDataResult.data.forEach((element) => {
             const title =
               element.reportDataType.dato.charAt(0).toUpperCase() +
               element.reportDataType.dato.slice(1);
@@ -207,9 +204,11 @@ export class ReporteMensualComponent implements OnInit {
             );
 
             let variation: number | undefined;
-            if (previousValue !== undefined && previousValue !== 0) {
-              variation =
-                ((currentValue - previousValue) / previousValue) * 100;
+            // Los datos se guardan como texto: se comparan como número
+            const actual = Number(currentValue);
+            const anterior = Number(previousValue);
+            if (previousValue !== undefined && anterior !== 0) {
+              variation = ((actual - anterior) / anterior) * 100;
               variation = parseFloat(variation.toFixed(2));
             }
 
@@ -237,7 +236,7 @@ export class ReporteMensualComponent implements OnInit {
 
         this.spinner.hide();
       },
-      error: (error: any) => {
+      error: (error: unknown) => {
         console.warn('Error al cargar datos del reporte:', error);
         this.spinner.hide();
       },

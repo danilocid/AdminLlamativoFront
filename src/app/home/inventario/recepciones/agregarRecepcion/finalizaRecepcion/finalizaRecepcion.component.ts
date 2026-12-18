@@ -11,6 +11,7 @@ import { ProductCart } from 'src/app/shared/models/product.model';
 import { DocumentType } from 'src/app/shared/models/documentType.model';
 import { PaymentMethod } from 'src/app/shared/models/paymentMethod.model';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -50,12 +51,8 @@ export class FinalizaRecepcionComponent implements OnInit {
 
     this.loadEntities();
 
-    this.apiService.get(ApiRequest.getTipoDocumento).subscribe({
+    this.apiService.get<ApiResponse<DocumentType[]>>(ApiRequest.getTipoDocumento).subscribe({
       next: (resp) => {
-        if (resp.status === 401 || resp.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
         this.documentTypes = resp.data;
         this.spinner.hide();
       },
@@ -68,12 +65,8 @@ export class FinalizaRecepcionComponent implements OnInit {
         this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los tipos de documento'), 'error');
       },
     });
-    this.apiService.get(ApiRequest.getMedioPago).subscribe({
+    this.apiService.get<ApiResponse<PaymentMethod[]>>(ApiRequest.getMedioPago).subscribe({
       next: (resp) => {
-        if (resp.status === 401 || resp.status === 403) {
-          this.router.navigate(['/login']);
-          return;
-        }
         this.medioDePago = resp.data;
         this.spinner.hide();
       },
@@ -90,7 +83,9 @@ export class FinalizaRecepcionComponent implements OnInit {
 
   loadEntities() {
     this.spinner.show();
-    this.apiService.get(ApiRequest.getEntities + '?t=p').subscribe({
+    this.apiService
+      .get<ApiResponse<{ entities: Entidad[] }>>(ApiRequest.getEntities + '?t=p')
+      .subscribe({
       next: (resp) => {
         this.clients = resp.data.entities;
         this.spinner.hide();

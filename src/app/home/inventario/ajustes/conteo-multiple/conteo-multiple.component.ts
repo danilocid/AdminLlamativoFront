@@ -7,6 +7,7 @@ import { ApiRequest } from 'src/app/shared/constants';
 import { Product } from 'src/app/shared/models/product.model';
 import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiResponse } from 'src/app/shared/models';
 
 export interface BulkCountItem {
   product: Product;
@@ -96,11 +97,11 @@ export class ConteoMultipleComponent {
 
     this.api
       // 404 = SKU no encontrado: lo avisa el componente, no el interceptor
-      .get(`${ApiRequest.lookupSku}?sku=${encodeURIComponent(sku)}`, {
+      .get<ApiResponse<Product>>(`${ApiRequest.lookupSku}?sku=${encodeURIComponent(sku)}`, {
         context: sinAlertaGlobal(),
       })
       .subscribe({
-        next: (resp: any) => {
+        next: (resp) => {
           this.spinner.hide();
           this.searching = false;
           if (resp.serverResponseCode === 200) {
@@ -172,8 +173,12 @@ export class ConteoMultipleComponent {
     this.submitting = true;
     this.spinner.show();
 
-    this.api.post(ApiRequest.postBulkCount, payload).subscribe({
-      next: (resp: any) => {
+    this.api
+      .post<
+        ApiResponse<{ adjustmentCreated?: boolean; inventoryId?: number } | null>
+      >(ApiRequest.postBulkCount, payload)
+      .subscribe({
+      next: (resp) => {
         this.spinner.hide();
         this.submitting = false;
         this.lastResult = {

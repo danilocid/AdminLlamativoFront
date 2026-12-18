@@ -12,6 +12,7 @@ import { normalizarRut, validarRut } from 'src/app/shared/utils/validaRut';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
 import { Region } from 'src/app/shared/models/region.model';
 import { Commune } from 'src/app/shared/models/commun.model';
+import { ApiError, ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -140,10 +141,10 @@ export class CreateComponent implements OnInit {
     //remove validation from rut
     this.clientForm.get('rut')?.clearValidators();
     this.apiService
-      .get(ApiRequest.getEntities + '/' + this.rutCliente)
+      .get<ApiResponse<Entidad>>(ApiRequest.getEntities + '/' + this.rutCliente)
       .subscribe({
-        next: (response: any) => {
-          this.cliente = response.data as Entidad;
+        next: (response) => {
+          this.cliente = response.data;
           this.clientForm.patchValue({
             rut: this.cliente.rut,
             nombre: this.cliente.nombre,
@@ -158,7 +159,7 @@ export class CreateComponent implements OnInit {
           //set the rut to readonly
           this.getComunas(this.cliente.comuna.region.id.toString());
         },
-        error: (error: any) => {
+        error: (error: ApiError) => {
           this.spinner.hide();
           this.alertSV.alertBasic(
             'Error',

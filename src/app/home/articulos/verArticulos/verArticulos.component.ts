@@ -9,6 +9,7 @@ import { Product } from 'src/app/shared/models/product.model';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { abrirModalEtiquetas } from '../label-modal/label-modal.component';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
+import { ApiResponse, ProductMovement } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -20,10 +21,10 @@ import { TableColumn } from 'src/app/shared/components/simple-table/simple-table
 export class VerArticulosComponent implements OnInit {
   idProducto: string | null = null;
   producto: Product = {} as Product;
-  movimientos: any[] = [];
+  movimientos: ProductMovement[] = [];
   date = new Date();
 
-  columns: TableColumn[] = [
+  columns: TableColumn<ProductMovement>[] = [
     { key: 'id', label: 'Id', sortable: true },
     { key: 'movimiento.tipo_movimiento', label: 'Movimiento', sortable: true },
     { key: 'cantidad', label: 'Cantidad', sortable: true, type: 'number' },
@@ -32,11 +33,11 @@ export class VerArticulosComponent implements OnInit {
       label: 'Fecha',
       sortable: true,
       type: 'date',
-      format: (value: any) =>
-        value
-          ? new Date(value).toLocaleDateString('es-CL') +
+      format: (_value, row) =>
+        row.createdAt
+          ? new Date(row.createdAt).toLocaleDateString('es-CL') +
             ' ' +
-            new Date(value).toLocaleTimeString('es-CL', {
+            new Date(row.createdAt).toLocaleTimeString('es-CL', {
               hour: '2-digit',
               minute: '2-digit',
             })
@@ -73,7 +74,9 @@ export class VerArticulosComponent implements OnInit {
 
   private getProductMovements() {
     this.api
-      .get(ApiRequest.getMovimientosArticulosById + this.idProducto)
+      .get<ApiResponse<{ product: Product; movements: ProductMovement[] }>>(
+        ApiRequest.getMovimientosArticulosById + this.idProducto,
+      )
       .subscribe({
         next: (resp) => {
           this.movimientos = resp.data.movements;
@@ -91,14 +94,14 @@ export class VerArticulosComponent implements OnInit {
       });
   }
 
-  onViewMovement(movement: any) {
+  onViewMovement(movement: ProductMovement) {
     const link = this.movementLink(movement);
     if (link !== '#') {
       window.open(link, '_blank');
     }
   }
 
-  movementLink = (movement: any): string => {
+  movementLink = (movement: ProductMovement): string => {
     if (movement.movimiento.tipo_movimiento === 'Venta') {
       return '/ventas/ver/' + movement.id_movimiento;
     } else if (movement.movimiento.tipo_movimiento === 'Recepcion') {

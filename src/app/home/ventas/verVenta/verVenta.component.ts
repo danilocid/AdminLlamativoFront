@@ -8,6 +8,7 @@ import { Sale, SaleDetail } from 'src/app/shared/models/sale.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiResponse, SaleExtraCost } from 'src/app/shared/models';
 @Component({
   standalone: false,
   selector: 'app-ver-venta',
@@ -18,13 +19,13 @@ export class VerVentaComponent implements OnInit {
   venta!: Sale;
   detalleVenta: SaleDetail[] = [];
   date = new Date();
-  idVenta: any;
+  idVenta: string | null = null;
 
   formatCurrency = (value: number) =>
     '$' +
     new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 }).format(value);
 
-  columns: TableColumn[] = [
+  columns: TableColumn<SaleDetail>[] = [
     {
       key: 'articulo.descripcion',
       label: 'Descripcion',
@@ -35,45 +36,45 @@ export class VerVentaComponent implements OnInit {
       key: 'precio_neto',
       label: 'Precio neto',
       sortable: true,
-      format: (value: any) => this.formatCurrency(value),
+      format: (value) => this.formatCurrency(Number(value)),
     },
     {
       key: 'precio_imp',
       label: 'Precio I.V.A.',
       sortable: true,
-      format: (value: any) => this.formatCurrency(value),
+      format: (value) => this.formatCurrency(Number(value)),
     },
     {
       key: 'precio_total',
       label: 'Precio',
       sortable: true,
-      format: (value: any, row: SaleDetail) =>
+      format: (_value, row) =>
         this.formatCurrency(row.precio_neto + row.precio_imp),
     },
     {
       key: 'costo_neto',
       label: 'Costo neto',
       sortable: true,
-      format: (value: any) => this.formatCurrency(value),
+      format: (value) => this.formatCurrency(Number(value)),
     },
     {
       key: 'costo_imp',
       label: 'Costo I.V.A.',
       sortable: true,
-      format: (value: any) => this.formatCurrency(value),
+      format: (value) => this.formatCurrency(Number(value)),
     },
     {
       key: 'costo_total',
       label: 'Costo',
       sortable: true,
-      format: (value: any, row: SaleDetail) =>
+      format: (_value, row) =>
         this.formatCurrency(row.costo_neto + row.costo_imp),
     },
     {
       key: 'ganancia',
       label: 'Ganancia',
       sortable: true,
-      format: (value: any, row: SaleDetail) => {
+      format: (_value, row) => {
         const ganancia =
           row.precio_neto + row.precio_imp - (row.costo_neto + row.costo_imp);
         return this.formatCurrency(ganancia);
@@ -83,7 +84,7 @@ export class VerVentaComponent implements OnInit {
       key: 'porcentaje_ganancia',
       label: '% Ganancia',
       sortable: true,
-      format: (value: any, row: SaleDetail) => {
+      format: (_value, row) => {
         const precio = row.precio_neto + row.precio_imp;
         const costo = row.costo_neto + row.costo_imp;
         const porcentaje = precio > 0 ? ((precio - costo) / precio) * 100 : 0;
@@ -106,7 +107,15 @@ export class VerVentaComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.api.get(ApiRequest.getSales + '/' + this.idVenta).subscribe({
+    this.api
+      .get<
+        ApiResponse<{
+          sale: Sale;
+          details: SaleDetail[];
+          extraCosts: SaleExtraCost[];
+        }>
+      >(ApiRequest.getSales + '/' + this.idVenta)
+      .subscribe({
       next: (resp) => {
         this.venta = resp.data.sale;
         this.venta.extraCosts = resp.data.extraCosts;

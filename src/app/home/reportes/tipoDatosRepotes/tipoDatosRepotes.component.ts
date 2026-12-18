@@ -11,6 +11,7 @@ import {
   ListStateService,
 } from 'src/app/shared/services/list-state.service';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiError, ApiResponse, ReportDataType } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -23,15 +24,15 @@ export class TipoDatosRepotesComponent implements OnInit {
   /** Clave en localStorage donde se guarda el estado de este listado */
   static readonly LIST_STATE_KEY = 'reportes-tipos-datos';
 
-  tiposDatos: any[] = [];
+  tiposDatos: ReportDataType[] = [];
   private apiService!: ApiService;
   showModal = false;
-  tipoDato: any;
+  tipoDato: ReportDataType | null = null;
   /** Estado anterior de la tabla, restaurado al volver a la lista */
   initialState: ListState | null = null;
 
   // Configuración de columnas para la tabla Angular pura
-  tableColumns: TableColumn[] = [
+  tableColumns: TableColumn<ReportDataType>[] = [
     { key: 'id', label: 'Id', sortable: true },
     { key: 'dato', label: 'Dato', sortable: true },
     { key: 'orden', label: 'Orden', sortable: true },
@@ -39,19 +40,19 @@ export class TipoDatosRepotesComponent implements OnInit {
       key: 'isNumber',
       label: 'Numero',
       sortable: true,
-      format: (value: boolean) => (value ? 'Si' : 'No'),
+      format: (value) => (value ? 'Si' : 'No'),
     },
     {
       key: 'isMoney',
       label: 'Moneda',
       sortable: true,
-      format: (value: boolean) => (value ? 'Si' : 'No'),
+      format: (value) => (value ? 'Si' : 'No'),
     },
     {
       key: 'activo',
       label: 'Activo',
       sortable: true,
-      format: (value: boolean) => (value ? 'Activo' : 'Inactivo'),
+      format: (value) => (value ? 'Activo' : 'Inactivo'),
     },
   ];
 
@@ -69,7 +70,7 @@ export class TipoDatosRepotesComponent implements OnInit {
     this.showModal = true;
   }
 
-  showModalEdit(tipoDato: any) {
+  showModalEdit(tipoDato: ReportDataType) {
     this.tipoDato = tipoDato;
     this.showModal = true;
   }
@@ -97,12 +98,12 @@ export class TipoDatosRepotesComponent implements OnInit {
 
   private getData() {
     this.apiService = new ApiService(this.http);
-    this.apiService.get(ApiRequest.getTipoDatosReportes).subscribe({
-      next: (result: any) => {
+    this.apiService.get<ApiResponse<ReportDataType[]>>(ApiRequest.getTipoDatosReportes).subscribe({
+      next: (result) => {
         this.tiposDatos = result.data;
         this.spinner.hide();
       },
-      error: (error: any) => {
+      error: (error: ApiError) => {
         console.warn(error);
         this.alertSV.alertBasic('Error', mensajeDeError(error, 'No se pudieron cargar los tipos de dato'), 'error');
         this.spinner.hide();

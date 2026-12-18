@@ -8,6 +8,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Product } from 'src/app/shared/models/product.model';
 import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -51,8 +52,12 @@ export class ConteoAleatorioComponent implements OnInit {
     this.spinner.show();
 
     // 404 = no quedan productos por contar: lo avisa el componente, no el interceptor
-    this.api.get(ApiRequest.getRandomCount, { context: sinAlertaGlobal() }).subscribe({
-      next: (resp: any) => {
+    this.api
+      .get<ApiResponse<Product>>(ApiRequest.getRandomCount, {
+        context: sinAlertaGlobal(),
+      })
+      .subscribe({
+      next: (resp) => {
         this.spinner.hide();
         this.loading = false;
         if (resp.serverResponseCode === 200) {
@@ -97,12 +102,16 @@ export class ConteoAleatorioComponent implements OnInit {
     this.spinner.show();
 
     this.api
-      .post(ApiRequest.postRandomCount, {
+      // El backend devuelve adjustmentCreated junto a data (el ajuste creado)
+      .post<ApiResponse<unknown> & { adjustmentCreated: boolean }>(
+        ApiRequest.postRandomCount,
+        {
         product_id: this.product.id,
         stock_counted: stockCounted,
-      })
+        },
+      )
       .subscribe({
-        next: (resp: any) => {
+        next: (resp) => {
           this.spinner.hide();
           this.submitting = false;
           if (resp.serverResponseCode === 200) {

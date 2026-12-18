@@ -9,6 +9,7 @@ import {
   esRespuestaDeError,
   mensajeDeError,
 } from 'src/app/shared/models/api-response.model';
+import { ApiResponse, Purchase, PurchaseType } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -19,12 +20,12 @@ import {
 })
 export class EditarCompraComponent implements OnInit, OnChanges {
   @Input() show = false;
-  @Input() compra: any;
-  tipoDocumento: any = '';
-  proveedor: any = '';
-  numeroDocumento: any = '';
+  @Input() compra: Purchase | null = null;
+  tipoDocumento = '';
+  proveedor = '';
+  numeroDocumento: number | string = '';
   compraForm!: FormGroup;
-  tiposCompra: any[] = [];
+  tiposCompra: PurchaseType[] = [];
   today = new Date();
   private apiService!: ApiService;
 
@@ -67,8 +68,8 @@ export class EditarCompraComponent implements OnInit, OnChanges {
   getTipoCompra() {
     this.apiService = new ApiService(this.http);
     this.apiService
-      .get(ApiRequest.getComprasTipo)
-      .subscribe((res: any) => {
+      .get<ApiResponse<PurchaseType[]>>(ApiRequest.getComprasTipo)
+      .subscribe((res) => {
         this.tiposCompra = res.data;
         this.spinner.hide();
       });
@@ -132,7 +133,7 @@ export class EditarCompraComponent implements OnInit, OnChanges {
   submit() {
     //marcar como tocados todos los campos
     this.compraForm.markAllAsTouched();
-    if (this.compraForm.invalid) {
+    if (this.compraForm.invalid || !this.compra) {
       return;
     } else {
       this.spinner.show();

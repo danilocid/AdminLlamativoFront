@@ -3,6 +3,7 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { ApiResponse, Sale, VentaMl } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -12,11 +13,11 @@ import { AlertService } from 'src/app/shared/services/alert.service';
   styleUrls: [],
 })
 export class VincularVentaExistenteComponent implements OnInit {
-  @Input() ventaMl: any;
+  @Input() ventaMl: VentaMl | null = null;
   @Output() cerrado = new EventEmitter<void>();
   @Output() vinculada = new EventEmitter<void>();
 
-  ventas: any[] = [];
+  ventas: Sale[] = [];
   ventaSeleccionada: number | null = null;
   search = '';
   searching = false;
@@ -41,8 +42,8 @@ export class VincularVentaExistenteComponent implements OnInit {
       url += `&param=${this.search}`;
     }
 
-    this.api.get(url).subscribe({
-      next: (resp: any) => {
+    this.api.get<ApiResponse<Sale[]>>(url).subscribe({
+      next: (resp) => {
         this.spinner.hide();
         this.searching = false;
         if (resp.serverResponseCode === 200) {
@@ -65,7 +66,7 @@ export class VincularVentaExistenteComponent implements OnInit {
   }
 
   vincular(): void {
-    if (!this.ventaSeleccionada) {
+    if (!this.ventaSeleccionada || !this.ventaMl) {
       this.alertSV.alertBasic('Aviso', 'Debe seleccionar una venta', 'info');
       return;
     }
@@ -78,8 +79,10 @@ export class VincularVentaExistenteComponent implements OnInit {
       venta_id: this.ventaSeleccionada,
     };
 
-    this.api.post(ApiRequest.vincularVentaExistente, dto).subscribe({
-      next: (resp: any) => {
+    this.api
+      .post<ApiResponse<{ venta_id: number }>>(ApiRequest.vincularVentaExistente, dto)
+      .subscribe({
+      next: (resp) => {
         this.spinner.hide();
         this.procesando = false;
         if (resp.serverResponseCode === 200) {
@@ -115,7 +118,7 @@ export class VincularVentaExistenteComponent implements OnInit {
     }).format(value);
   }
 
-  formatDate(date: Date): string {
+  formatDate(date: Date | string | null): string {
     if (!date) return '-';
     const d = new Date(date);
     return d.toLocaleDateString('es-CL', {

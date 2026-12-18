@@ -7,6 +7,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { DocumentType } from 'src/app/shared/models/documentType.model';
 import { PaymentMethod } from 'src/app/shared/models/paymentMethod.model';
 import { Entidad } from 'src/app/shared/models/entidad.model';
+import { ApiResponse, Product, ProductoVentaMl, VentaMl } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -16,7 +17,7 @@ import { Entidad } from 'src/app/shared/models/entidad.model';
   styleUrls: [],
 })
 export class AsociarVentaMlComponent implements OnInit {
-  @Input() ventaMl: any;
+  @Input() ventaMl: VentaMl | null = null;
   @Output() cerrado = new EventEmitter<void>();
   @Output() asociada = new EventEmitter<void>();
 
@@ -24,9 +25,9 @@ export class AsociarVentaMlComponent implements OnInit {
   documentTypes: DocumentType[] = [];
   clients: Entidad[] = [];
   medioDePago: PaymentMethod[] = [];
-  systemProducts: any[] = [];
-  allProducts: any[] = [];
-  productosSinSku: any[] = [];
+  systemProducts: Product[] = [];
+  allProducts: Product[] = [];
+  productosSinSku: ProductoVentaMl[] = [];
   productoMapping: { [key: string]: number } = {};
   procesando = false;
 
@@ -50,7 +51,7 @@ export class AsociarVentaMlComponent implements OnInit {
 
   identificarProductosSinSku(): void {
     if (!this.ventaMl?.detalles) return;
-    const seen = new Set();
+    const seen = new Set<string>();
     for (const detalle of this.ventaMl.detalles) {
       if (Array.isArray(detalle.productos)) {
         for (const prod of detalle.productos) {
@@ -75,21 +76,29 @@ export class AsociarVentaMlComponent implements OnInit {
       }
     };
 
-    this.api.get(ApiRequest.getEntities + '?t=c').subscribe({
-      next: (resp: any) => {
-        this.clients = resp.data?.entities || resp.data || [];
+    this.api
+      .get<ApiResponse<{ entities: Entidad[] }>>(ApiRequest.getEntities + '?t=c')
+      .subscribe({
+      next: (resp) => {
+        this.clients = resp.data?.entities || [];
         checkDone();
       },
       error: () => checkDone(),
     });
 
-    this.api.get(ApiRequest.getTipoDocumento).subscribe({
-      next: (resp: any) => {
+    this.api
+      .get<
+        ApiResponse<DocumentType[]> & {
+          lastDocumentType?: { documentType: number; lastDocument: number }[];
+        }
+      >(ApiRequest.getTipoDocumento)
+      .subscribe({
+      next: (resp) => {
         this.documentTypes = resp.data || [];
         this.documentTypes.forEach((docType) => {
           docType.lastEmited =
             resp.lastDocumentType?.find(
-              (ld: any) => ld.documentType === docType.id,
+              (ld) => ld.documentType === docType.id,
             )?.lastDocument || 0;
         });
         checkDone();
@@ -97,10 +106,10 @@ export class AsociarVentaMlComponent implements OnInit {
       error: () => checkDone(),
     });
 
-    this.api.get(ApiRequest.getMedioPago).subscribe({
-      next: (resp: any) => {
+    this.api.get<ApiResponse<PaymentMethod[]>>(ApiRequest.getMedioPago).subscribe({
+      next: (resp) => {
         this.medioDePago = resp.data || [];
-        const mp = this.medioDePago.find((m: any) =>
+        const mp = this.medioDePago.find((m) =>
           m.medio_de_pago?.toLowerCase().includes('mercado pago'),
         );
         if (mp) {
@@ -111,9 +120,11 @@ export class AsociarVentaMlComponent implements OnInit {
       error: () => checkDone(),
     });
 
-    this.api.get(ApiRequest.getArticulos + '?all=true').subscribe({
-      next: (resp: any) => {
-        this.allProducts = resp.data?.products || resp.data || [];
+    this.api
+      .get<ApiResponse<{ products: Product[] }>>(ApiRequest.getArticulos + '?all=true')
+      .subscribe({
+      next: (resp) => {
+        this.allProducts = resp.data?.products || [];
         this.systemProducts = this.allProducts;
         checkDone();
       },
@@ -148,6 +159,7 @@ export class AsociarVentaMlComponent implements OnInit {
   }
 
   asociar(): void {
+    if (!this.ventaMl) return;
     if (!this.form.value.id_tipo_documento) {
       this.alertSV.alertBasic('Aviso', 'Debe seleccionar un tipo de documento', 'info');
       return;
@@ -188,8 +200,10 @@ export class AsociarVentaMlComponent implements OnInit {
       producto_mapping: this.productosSinSku.length > 0 ? this.productoMapping : undefined,
     };
 
-    this.api.post(ApiRequest.asociarVentaMl, dto).subscribe({
-      next: (resp: any) => {
+    this.api
+      .post<ApiResponse<{ venta_id: number }>>(ApiRequest.asociarVentaMl, dto)
+      .subscribe({
+      next: (resp) => {
         this.spinner.hide();
         this.procesando = false;
         if (resp.serverResponseCode === 200) {

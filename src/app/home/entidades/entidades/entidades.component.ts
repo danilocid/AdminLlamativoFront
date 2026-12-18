@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ApiService } from 'src/app/shared/services/ApiService';
+import { ApiService, ParametrosConsulta } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { HttpClient } from '@angular/common/http';
 import { Entidad } from 'src/app/shared/models/entidad.model';
@@ -13,6 +13,7 @@ import {
   ListState,
   ListStateService,
 } from 'src/app/shared/services/list-state.service';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -72,7 +73,9 @@ export class EntidadesComponent implements OnInit {
   ngOnInit(): void {
     this.apiService = new ApiService(this.http);
 
-    const state = this.listStateSV.load(EntidadesComponent.LIST_STATE_KEY);
+    const state = this.listStateSV.load<{ searchTerm: string }>(
+      EntidadesComponent.LIST_STATE_KEY,
+    );
     this.searchTerm = state?.extra?.['searchTerm'] ?? '';
     this.initialState = state;
   }
@@ -88,7 +91,7 @@ export class EntidadesComponent implements OnInit {
       'comuna.comuna': 'comuna.comuna',
     };
 
-    const params: any = {
+    const params: ParametrosConsulta = {
       page: event.page,
       param: this.searchTerm || '',
       order: columnMap[event.sortColumn] || 'rut',
@@ -106,7 +109,10 @@ export class EntidadesComponent implements OnInit {
     });
 
     this.apiService
-      .getWithParams(ApiRequest.getEntities, params)
+      .getWithParams<ApiResponse<{ entities: Entidad[]; count: number }>>(
+        ApiRequest.getEntities,
+        params,
+      )
       .subscribe((response) => {
         this.entidades = response.data.entities || [];
         this.totalRecords = +response.data.count || 0;

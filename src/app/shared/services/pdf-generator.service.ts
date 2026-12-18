@@ -1,37 +1,22 @@
 import { Injectable } from '@angular/core';
 import * as pdfMake from 'pdfmake/build/pdfmake';
+import type {
+  ContenidoPdf,
+  FilaPdf,
+  NodoPdf,
+  NodoTablaPdf,
+} from 'pdfmake/build/pdfmake';
 import { configurarFuentesPdf } from 'src/app/shared/utils/fuentes-pdf';
 import {
+  AjustesTotals,
+  PurchasesTotals,
+  RecepcionesTotals,
   ReportDataItem,
   SalesData,
   SalesResponse,
 } from '../models/monthlyReport.model';
-
-interface PurchasesTotals {
-  currentMonthCount: number;
-  currentMonthTotal: number;
-  currentMonthTotalCost: number;
-  previousMonthCount: number;
-  previousMonthTotal: number;
-  previousMonthTotalCost: number;
-}
-
-interface RecepcionesTotals {
-  count: number;
-  costoNeto: number;
-  costoImp: number;
-  costoTotal: number;
-  unidades: number;
-}
-
-interface AjustesTotals {
-  count: number;
-  entradas: number;
-  salidas: number;
-  costoNeto: number;
-  costoImp: number;
-  costoTotal: number;
-}
+import { Purchase } from '../models/purchase.model';
+import { Reception } from '../models/receptions.model';
 
 @Injectable({
   providedIn: 'root',
@@ -41,11 +26,11 @@ export class PdfGeneratorService {
     month: number,
     year: number,
     data: ReportDataItem[],
-    compras: any[],
+    compras: Purchase[],
     purchasesTotals: PurchasesTotals,
     salesData: SalesData[],
     salesResponse: SalesResponse | null,
-    recepciones: any[],
+    recepciones: Reception[],
     recepcionesTotals: RecepcionesTotals,
     ajustesTotals: AjustesTotals,
     version: string,
@@ -102,8 +87,8 @@ export class PdfGeneratorService {
     pdfMake.createPdf(docDefinition).open();
   }
 
-  private buildDataTable(data: ReportDataItem[]): any[][] {
-    const table: any[][] = [];
+  private buildDataTable(data: ReportDataItem[]): FilaPdf[] {
+    const table: FilaPdf[] = [];
 
     // Agregar encabezados si hay datos con comparación
     const hasComparison = data.some((item) => item.hasComparison);
@@ -123,13 +108,13 @@ export class PdfGeneratorService {
       });
 
       const currentValue = element.isMoney
-        ? formatter.format(element.value)
+        ? formatter.format(Number(element.value))
         : element.value.toString();
 
       if (hasComparison) {
         const previousValue =
           element.previousValue !== undefined && element.isMoney
-            ? formatter.format(element.previousValue)
+            ? formatter.format(Number(element.previousValue))
             : element.previousValue !== undefined
               ? element.previousValue.toString()
               : '-';
@@ -163,8 +148,8 @@ export class PdfGeneratorService {
     return table;
   }
 
-  private buildDocsRecibidosTable(compras: any[]): any[][] {
-    const docsRecibidos: any[][] = [];
+  private buildDocsRecibidosTable(compras: Purchase[]): FilaPdf[] {
+    const docsRecibidos: FilaPdf[] = [];
 
     if (compras.length === 0) {
       return docsRecibidos;
@@ -215,8 +200,8 @@ export class PdfGeneratorService {
     return docsRecibidos;
   }
 
-  private buildDocsEmitidosTable(salesData: SalesData[]): any[][] {
-    const docsEmitidos: any[][] = [];
+  private buildDocsEmitidosTable(salesData: SalesData[]): FilaPdf[] {
+    const docsEmitidos: FilaPdf[] = [];
 
     docsEmitidos.push([
       { text: 'Documento', style: 'tableHeaderSmall', rowSpan: 2 },
@@ -331,8 +316,8 @@ export class PdfGeneratorService {
     return docsEmitidos;
   }
 
-  private buildComprasTable(purchasesTotals: PurchasesTotals): any[][] {
-    const comprasTable: any[][] = [];
+  private buildComprasTable(purchasesTotals: PurchasesTotals): FilaPdf[] {
+    const comprasTable: FilaPdf[] = [];
     const formatter = new Intl.NumberFormat('es-CL', {
       style: 'currency',
       currency: 'CLP',
@@ -385,15 +370,15 @@ export class PdfGeneratorService {
     monthName: string,
     year: number,
     salesResponse: SalesResponse | null,
-    dataTable: any[][],
-    docsEmitidos: any[][],
-    comprasTable: any[][],
-    docsRecibidos: any[][],
-    recepciones: any[],
+    dataTable: FilaPdf[],
+    docsEmitidos: FilaPdf[],
+    comprasTable: FilaPdf[],
+    docsRecibidos: FilaPdf[],
+    recepciones: Reception[],
     recepcionesTotals: RecepcionesTotals,
     ajustesTotals: AjustesTotals,
-  ): any[] {
-    const content: any[] = [];
+  ): ContenidoPdf[] {
+    const content: ContenidoPdf[] = [];
     content.push({ text: header, style: 'header' });
     content.push({
       text: `Resumen operacional del mes de ${monthName} ${year}`,
@@ -472,9 +457,9 @@ export class PdfGeneratorService {
 
   private buildSummarySection(
     salesResponse: SalesResponse | null,
-    dataTable: any[][],
-  ): any[] {
-    const columnsContent: any[] = [];
+    dataTable: FilaPdf[],
+  ): ContenidoPdf[] {
+    const columnsContent: ContenidoPdf[] = [];
 
     if (salesResponse) {
       const resumenFinancieroColumn = [];
@@ -488,7 +473,7 @@ export class PdfGeneratorService {
         currency: 'CLP',
       });
 
-      const resumenFinanciero: any[][] = [];
+      const resumenFinanciero: FilaPdf[] = [];
       resumenFinanciero.push([
         { text: '', style: 'tableHeaderSmall' },
         { text: 'Mes Actual', style: 'tableHeaderSmall' },
@@ -785,15 +770,15 @@ export class PdfGeneratorService {
   }
 
   private buildRecepcionesSection(
-    recepciones: any[],
+    recepciones: Reception[],
     recepcionesTotals: RecepcionesTotals,
-  ): any[] {
+  ): ContenidoPdf[] {
     const formatter = new Intl.NumberFormat('es-CL', {
       style: 'currency',
       currency: 'CLP',
     });
 
-    const recepcionesSummaryTable: any[][] = [];
+    const recepcionesSummaryTable: FilaPdf[] = [];
     recepcionesSummaryTable.push([
       { text: 'Recepciones', style: 'tableHeader', colSpan: 4 },
       {},
@@ -819,7 +804,7 @@ export class PdfGeneratorService {
       },
     ]);
 
-    const recepcionesDetail: any[][] = [];
+    const recepcionesDetail: FilaPdf[] = [];
     recepcionesDetail.push([
       { text: 'Proveedor', style: 'tableHeaderSmall' },
       { text: 'Documento', style: 'tableHeaderSmall' },
@@ -908,13 +893,13 @@ export class PdfGeneratorService {
     ];
   }
 
-  private buildAjustesSection(ajustesTotals: AjustesTotals): any {
+  private buildAjustesSection(ajustesTotals: AjustesTotals): NodoPdf {
     const formatter = new Intl.NumberFormat('es-CL', {
       style: 'currency',
       currency: 'CLP',
     });
 
-    const tableBody: any[][] = [];
+    const tableBody: FilaPdf[] = [];
     tableBody.push([
       { text: 'Ajustes de Inventario', style: 'tableHeader', colSpan: 6 },
       {},
@@ -950,10 +935,10 @@ export class PdfGeneratorService {
 
   private createTableSection(
     title: string,
-    tableBody: any[][],
-    widths?: any,
+    tableBody: FilaPdf[],
+    widths?: (string | number)[],
     headerRows = 1,
-  ): any {
+  ): NodoPdf {
     return {
       stack: [
         {
@@ -977,10 +962,10 @@ export class PdfGeneratorService {
   }
 
   private createDetailTable(
-    tableBody: any[][],
-    widths: any,
+    tableBody: FilaPdf[],
+    widths: (string | number)[],
     highlightHeader = true,
-  ): any {
+  ): NodoPdf {
     return {
       table: {
         body: tableBody,
@@ -994,14 +979,14 @@ export class PdfGeneratorService {
     };
   }
 
-  private getTableLayout(highlightHeader = true): any {
+  private getTableLayout(highlightHeader = true): NodoPdf {
     return {
-      fillColor: (rowIndex: number, node: any) => {
+      fillColor: (rowIndex: number, node: NodoTablaPdf) => {
         if (highlightHeader && rowIndex < 2) return '#1e40af';
         if (rowIndex === node.table.body.length - 1) return '#dbeafe';
         return rowIndex % 2 === 0 ? '#f8fafc' : '#ffffff';
       },
-      hLineWidth: (i: number, node: any) => {
+      hLineWidth: (i: number, node: NodoTablaPdf) => {
         if (i === 0 || i === node.table.body.length) return 0;
         if (highlightHeader && i === 2) return 1;
         return 0.2;
@@ -1020,12 +1005,12 @@ export class PdfGeneratorService {
   }
 
   private createDocDefinition(
-    content: any[],
+    content: ContenidoPdf[],
     month: number,
     year: number,
     version: string,
     todayDate: string,
-  ): any {
+  ): NodoPdf {
     const monthNames = [
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
@@ -1118,7 +1103,7 @@ export class PdfGeneratorService {
     };
   }
 
-  private getPdfStyles(): any {
+  private getPdfStyles(): NodoPdf {
     return {
       header: {
         fontSize: 24,
@@ -1246,7 +1231,7 @@ export class PdfGeneratorService {
     current: number,
     previous: number,
     style: string = 'tableStyle',
-  ): any {
+  ): NodoPdf {
     const percentage = this.calculatePercentageVariation(current, previous);
     const percentageColor = percentage >= 0 ? '#16a34a' : '#dc2626';
     const percentageSign = percentage >= 0 ? '+' : '';

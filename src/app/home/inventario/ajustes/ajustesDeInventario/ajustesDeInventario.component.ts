@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ApiService } from 'src/app/shared/services/ApiService';
+import { ApiService, ParametrosConsulta } from 'src/app/shared/services/ApiService';
 import { ApiRequest } from 'src/app/shared/constants';
 import { HttpClient } from '@angular/common/http';
 import { Inventory } from '../../../../shared/models/inventory.model';
@@ -13,6 +13,7 @@ import {
   ListState,
   ListStateService,
 } from 'src/app/shared/services/list-state.service';
+import { ApiResponse } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -82,7 +83,7 @@ export class AjustesDeInventarioComponent implements OnInit {
   onDataRequest(event: DataRequestEvent): void {
     this.loading = true;
 
-    const params: any = {
+    const params: ParametrosConsulta = {
       page: event.page,
       order: event.sortColumn || 'id',
       sort: event.sortDirection?.toUpperCase() || 'ASC',
@@ -98,10 +99,10 @@ export class AjustesDeInventarioComponent implements OnInit {
     });
 
     this.apiService
-      .getWithParams(ApiRequest.getAllInventory, params)
+      .getWithParams<ApiResponse<Inventory[]>>(ApiRequest.getAllInventory, params)
       .subscribe((response) => {
         this.inventories = response.data;
-        this.totalRecords = +response.count;
+        this.totalRecords = response.count ?? 0;
         this.loading = false;
       });
   }
