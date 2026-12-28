@@ -1,0 +1,155 @@
+<div
+  class="modal fade"
+  [ngClass]="{ show: show }"
+  tabindex="-1"
+  [ngStyle]="{ display: show ? 'block' : 'none' }"
+  aria-modal="true"
+  role="dialog"
+  style="background: rgba(37, 37, 37, 0.5); backdrop-filter: blur(2px)"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ movement ? 'Editar movimiento' : 'Nuevo movimiento' }}
+        </h5>
+        <i
+          class="fas fa-times fa-lg"
+          aria-label="Cerrar"
+          (click)="close()"
+          style="cursor: pointer"
+        ></i>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <div class="alert alert-light border" *ngIf="movement?.venta_id">
+            Es el cobro de la venta #{{ movement?.venta_id }}: su tipo y su monto
+            no se pueden cambiar.
+          </div>
+          <div class="alert alert-light border" *ngIf="movement?.venta_ml_id">
+            Es la liberación de una venta de Mercado Libre: su tipo no se puede
+            cambiar.
+          </div>
+
+          <div class="form-group">
+            <div class="btn-group btn-group-toggle w-100" *ngIf="!movement?.venta_id && !movement?.venta_ml_id">
+              <label
+                class="btn"
+                [ngClass]="type === 'ingreso' ? 'btn-success' : 'btn-outline-success'"
+              >
+                <input type="radio" formControlName="tipo" value="ingreso" />
+                <i class="fas fa-arrow-down"></i> Ingreso
+              </label>
+              <label
+                class="btn"
+                [ngClass]="type === 'egreso' ? 'btn-danger' : 'btn-outline-danger'"
+              >
+                <input type="radio" formControlName="tipo" value="egreso" />
+                <i class="fas fa-arrow-up"></i> Egreso
+              </label>
+              <label
+                class="btn"
+                [ngClass]="
+                  type === 'transferencia' ? 'btn-info' : 'btn-outline-info'
+                "
+              >
+                <input type="radio" formControlName="tipo" value="transferencia" />
+                <i class="fas fa-exchange-alt"></i> Transferencia
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="movement-account">
+              {{ isTransfer ? 'Desde la cuenta *' : 'Cuenta *' }}
+            </label>
+            <select
+              id="movement-account"
+              class="form-control"
+              formControlName="cuenta_id"
+              [class.is-invalid]="isInvalid('cuenta_id')"
+            >
+              <option [ngValue]="null" disabled>Seleccione una cuenta</option>
+              <option *ngFor="let a of availableAccounts" [ngValue]="a.id">
+                {{ a.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="isTransfer">
+            <label for="movement-destination">Hacia la cuenta *</label>
+            <select
+              id="movement-destination"
+              class="form-control"
+              formControlName="cuenta_destino_id"
+            >
+              <option [ngValue]="null" disabled>Seleccione una cuenta</option>
+              <option *ngFor="let a of availableAccounts" [ngValue]="a.id">
+                {{ a.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="!isTransfer">
+            <label for="movement-category">Categoría</label>
+            <select
+              id="movement-category"
+              class="form-control"
+              formControlName="categoria_id"
+            >
+              <option [ngValue]="null">Sin categoría</option>
+              <option *ngFor="let c of categoriesForType" [ngValue]="c.id">
+                {{ c.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="movement-date">Fecha *</label>
+              <input
+                id="movement-date"
+                type="date"
+                class="form-control"
+                formControlName="fecha"
+                [class.is-invalid]="isInvalid('fecha')"
+              />
+            </div>
+            <div class="form-group col-md-6">
+              <label for="movement-amount">Monto *</label>
+              <input
+                id="movement-amount"
+                type="number"
+                min="1"
+                step="1"
+                class="form-control"
+                [readonly]="!!movement?.venta_id"
+                formControlName="monto"
+                [class.is-invalid]="isInvalid('monto')"
+              />
+              <div class="invalid-feedback">El monto debe ser mayor a 0.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="movement-description">Descripción</label>
+            <input
+              id="movement-description"
+              class="form-control"
+              formControlName="descripcion"
+              placeholder="Ej: Arriendo bodega enero"
+            />
+          </div>
+
+          <div class="text-center">
+            <button class="btn btn-success mr-3" type="submit">Guardar</button>
+            <button class="btn btn-danger" type="button" (click)="close()">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

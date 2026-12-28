@@ -3,7 +3,9 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { sinAlertaGlobal } from 'src/app/shared/interceptors/error.interceptor';
 import { ApiRequest } from 'src/app/shared/constants';
 import { ApiService } from 'src/app/shared/services/ApiService';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -16,7 +18,7 @@ import {
 } from 'src/app/shared/models/monthlyReport.model';
 import { ListStateService } from 'src/app/shared/services/list-state.service';
 import packageJson from '../../../../../package.json';
-import { AjustesTotals, ApiResponse, Purchase, PurchasesReport, RecepcionesTotals, Reception, ReportData } from 'src/app/shared/models';
+import { AjustesTotals, ApiResponse, Purchase, PurchasesReport, RecepcionesTotals, Reception, ReportData, MonthlyFinanceSummary } from 'src/app/shared/models';
 
 @Component({
   standalone: false,
@@ -66,6 +68,10 @@ export class ReporteMensualComponent implements OnInit {
     costoImp: 0,
     costoTotal: 0,
   };
+
+  /** Saldos de cuentas e ingresos/egresos del mes (módulo de finanzas) */
+  financeSummary: MonthlyFinanceSummary | null = null;
+
   constructor(
     readonly titleService: Title,
     readonly spinner: NgxSpinnerService,
@@ -106,6 +112,7 @@ export class ReporteMensualComponent implements OnInit {
     this.compras = [];
     this.data = [];
     this.recepciones = [];
+    this.financeSummary = null;
     this.haveData = false;
 
     this.spinner.show();
@@ -148,6 +155,13 @@ export class ReporteMensualComponent implements OnInit {
       ajustes: this.apiService.get<
         ApiResponse<{ totals?: AjustesTotals } | null>
       >(`${ApiRequest.getInventarioReporte}/${month}/${year}`),
+      // Si el resumen financiero falla, el resto del reporte se muestra igual (sin la sección)
+      financeSummary: this.apiService
+        .get<ApiResponse<MonthlyFinanceSummary>>(
+          `${ApiRequest.financeSummary}/${month}/${year}`,
+          { context: sinAlertaGlobal() },
+        )
+        .pipe(catchError(() => of(null))),
     }).subscribe({
       next: (results) => {
         // Actualizar mes y año
@@ -231,6 +245,9 @@ export class ReporteMensualComponent implements OnInit {
           this.ajustesTotals = ajustesResult.data.totals;
         }
 
+        // Procesar resumen financiero
+        this.financeSummary = results.financeSummary?.data ?? null;
+
         this.spinner.hide();
       },
       error: (error: unknown) => {
@@ -260,6 +277,7 @@ export class ReporteMensualComponent implements OnInit {
       this.recepcionesTotals,
       this.ajustesTotals,
       this.version,
+      this.financeSummary,
     );
   }
 

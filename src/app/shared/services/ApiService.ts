@@ -58,4 +58,8 @@ export class ApiService {
   ): Observable<T> {
     return this.http.get<T>(url, { ...options, params });
   }
+
+  delete<T = ApiResponse>(url: string, options: ApiRequestOptions = {}): Observable<T> {
+    return this.http.delete<T>(url, options);
+  }
 }

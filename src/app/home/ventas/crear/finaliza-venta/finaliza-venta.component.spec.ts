@@ -148,9 +148,43 @@ describe('FinalizaVentaComponent', () => {
       }),
     );
 
-    req.flush({ serverResponseCode: 201, serverResponseMessage: 'ok', data: {} });
+    req.flush({
+      serverResponseCode: 201,
+      serverResponseMessage: 'ok',
+      data: { id: 50, collectionAccount: 'Efectivo' },
+    });
+
+    expect(alertSV.alertBasic).toHaveBeenCalledWith(
+      'Aviso',
+      'Venta generada correctamente. Cobro registrado en Efectivo.',
+      'success',
+    );
 
     expect(router.navigate).toHaveBeenCalledWith(['/ventas']);
+  });
+
+  it('puede dejar la venta pendiente de pago', () => {
+    component.clientForm.patchValue({
+      id_cliente: '11111111-1',
+      id_medio_pago: 1,
+      id_tipo_documento: 1,
+      pendiente_pago: true,
+    });
+
+    component.generarVenta();
+
+    const req = http.expectOne(ApiRequest.getSales);
+    expect(req.request.body.pendiente_pago).toBeTrue();
+    req.flush({
+      serverResponseCode: 201,
+      serverResponseMessage: 'ok',
+      data: { id: 50, collectionAccount: null },
+    });
+    expect(alertSV.alertBasic).toHaveBeenCalledWith(
+      'Aviso',
+      jasmine.stringContaining('pendiente de pago'),
+      'success',
+    );
   });
 
   it('muestra el motivo que devuelve el backend si la venta falla', () => {

@@ -14,6 +14,7 @@ export interface DatosVentaForm {
   id_medio_pago: number | string;
   id_tipo_documento: number | string;
   numero_documento: number | string;
+  pendiente_pago?: boolean;
 }
 
 /** Línea de detalle que espera `POST /sales` (`productos`) */
@@ -30,6 +31,8 @@ export interface DetalleVentaPayload {
 export interface CrearVentaPayload {
   cliente: string;
   medio_pago: number;
+  /** true: el cliente paga después y no se registra el cobro */
+  pendiente_pago: boolean;
   tipo_documento: number;
   documento: number;
   productos: DetalleVentaPayload[];
@@ -128,6 +131,7 @@ export function construirVentaPayload(
   return {
     cliente: form.id_cliente,
     medio_pago: +form.id_medio_pago,
+    pendiente_pago: !!form.pendiente_pago,
     tipo_documento: +form.id_tipo_documento,
     documento: +form.numero_documento,
     productos: carrito.map((p) => ({

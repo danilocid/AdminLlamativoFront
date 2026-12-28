@@ -4,7 +4,7 @@ Frontend de administración para Llamativo, desarrollado con Angular 22. Sistema
 
 ## Versión Actual
 
-**1.0.1**
+**1.0.16**
 
 La versión se incrementa automáticamente (patch) en cada deploy mediante `pnpm version patch`.
 
@@ -26,6 +26,7 @@ La versión se incrementa automáticamente (patch) en cada deploy mediante `pnpm
 - 📦 Gestión completa de productos e inventario
 - 📊 **Conteo aleatorio de inventario** con ajuste automático de stock
 - 🛒 Módulo de ventas y compras
+- 💰 **Finanzas**: cuentas, movimientos, ventas por cobrar y liberaciones de Mercado Libre
 - 📊 Dashboard con métricas y estadísticas
 - 🔔 Sistema de notificaciones en tiempo real
 - 🏪 **Integración con Mercado Libre**: sincronización de productos, precios, stock y ventas
@@ -142,6 +143,7 @@ src/
 │   │   ├── compras/          # Módulo de compras
 │   │   ├── dashboard/        # Dashboard principal
 │   │   ├── entidades/        # Gestión de entidades
+│   │   ├── finances/         # Finanzas: cuentas, movimientos, por cobrar y por liberar
 │   │   ├── partials/         # Navbar, sidebar, footer
 │   │   ├── recepciones/      # Recepciones de mercancía
 │   │   ├── reportes/         # Reportes y estadísticas
@@ -150,6 +152,7 @@ src/
 │   ├── login/                # Autenticación
 │   └── shared/               # Servicios y utilidades compartidas
 │       ├── components/       # Componentes reutilizables
+│       │   ├── date-range-picker/ # Selector de rango de fechas
 │       │   └── simple-table/ # Tabla con ordenamiento y paginación
 │       ├── guards/           # Guards de autenticación
 │       ├── interceptors/     # Auth y Error interceptors
@@ -179,6 +182,7 @@ src/
 - Registro de ventas
 - Gestión de clientes
 - Historial de transacciones
+- Ventas pendientes de pago
 
 ### Ventas de Mercado Libre (`/mercado-libre/ventas-ml`)
 
@@ -189,6 +193,15 @@ src/
 - Vinculación: asocia una venta ML a una venta ya existente del sistema
 - Selección manual de producto cuando un producto de ML no tiene SKU
 - Enlace desde la venta del sistema a la venta ML enlazada
+
+### Finanzas (`/finanzas`)
+
+- **Cuentas**: banco, billetera, efectivo o inversión, con saldo inicial a una fecha y saldo actual
+- **Movimientos**: ingresos, egresos y transferencias, con filtros por cuenta, tipo, categoría y rango de fechas
+- **Por cobrar**: ventas que se guardaron pendientes de pago y registro de su pago
+- **Por liberar**: ventas de Mercado Libre pagadas cuyo dinero todavía no llega y registro de lo recibido
+- **Medios de pago**: cuenta que recibe automáticamente las ventas de cada medio de pago
+- **Categorías** de ingresos y egresos
 
 ### Compras
 

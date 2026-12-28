@@ -9,6 +9,26 @@ y este proyecto adhiere al [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.16] - 2026-12-27
+
+### Added
+
+- **Módulo de Finanzas** (`/finanzas`, lazy) con las pantallas Cuentas, Movimientos, Por cobrar, Por liberar, Categorías y Medios de pago
+- **Ventas pendientes de pago**: casilla "Pendiente de pago" al finalizar una venta, pantalla **Por cobrar** para registrar el pago y estado de pago en el detalle de la venta
+- **Por liberar**: ventas de Mercado Libre pagadas cuyo dinero todavía no llega, con el monto estimado y el registro de lo recibido
+- **Resumen mensual**: saldos por cuenta e ingresos y egresos por categoría, en pantalla y en el PDF
+- Selector de rango de fechas (`DateRangePickerComponent`) con accesos rápidos y dos meses a la vista
+- Script `dev`
+
+### Changed
+
+- Al generar una venta, el aviso indica en qué cuenta quedó el cobro o si quedó pendiente de pago
+
+### Fixed
+
+- Los submenús del sidebar no se desplegaban al hacer clic: ahora los controla Angular
+- La hora en el detalle de la venta se mostraba 3 horas adelantada
+
 ## [1.0.2] - 2026-10-27
 
 ### Added

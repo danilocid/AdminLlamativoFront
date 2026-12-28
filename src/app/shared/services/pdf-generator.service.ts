@@ -17,6 +17,7 @@ import {
 } from '../models/monthlyReport.model';
 import { Purchase } from '../models/purchase.model';
 import { Reception } from '../models/receptions.model';
+import { MonthlyFinanceSummary } from '../models/finance.model';
 
 @Injectable({
   providedIn: 'root',
@@ -34,6 +35,7 @@ export class PdfGeneratorService {
     recepcionesTotals: RecepcionesTotals,
     ajustesTotals: AjustesTotals,
     version: string,
+    financeSummary: MonthlyFinanceSummary | null = null,
   ): void {
     const dataTable = this.buildDataTable(data);
     const today = new Date();
@@ -73,6 +75,11 @@ export class PdfGeneratorService {
       recepcionesTotals,
       ajustesTotals,
     );
+
+    // Finanzas (saldos de cuentas e ingresos/egresos por categoría)
+    if (financeSummary && financeSummary.accounts.length > 0) {
+      content2.push(...this.buildFinanceSection(financeSummary));
+    }
 
     const docDefinition = this.createDocDefinition(
       content2,
@@ -891,6 +898,107 @@ export class PdfGeneratorService {
         false,
       ),
     ];
+  }
+
+  private buildFinanceSection(summary: MonthlyFinanceSummary): NodoPdf[] {
+    const currency = new Intl.NumberFormat('es-CL', {
+      style: 'currency',
+      currency: 'CLP',
+    });
+    const cell = (value: number | string, bold = false) => ({
+      text: typeof value === 'number' ? currency.format(value) : value,
+      style: 'tableStyle',
+      bold,
+    });
+
+    const accountRows: FilaPdf[] = [
+      [
+        { text: 'Saldos por cuenta', style: 'tableHeader', colSpan: 7 },
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+      ],
+      [
+        'Cuenta',
+        'Saldo inicial',
+        'Ingresos',
+        'Egresos',
+        'Transf. recibidas',
+        'Transf. enviadas',
+        'Saldo final',
+      ].map((text) => ({ text, style: 'tableHeaderSmall' })),
+      ...summary.accounts.map((a) => [
+        cell(a.name),
+        cell(a.openingBalance),
+        cell(a.income),
+        cell(a.expenses),
+        cell(a.transfersIn),
+        cell(a.transfersOut),
+        cell(a.closingBalance, true),
+      ]),
+      [
+        cell('Total', true),
+        cell(summary.totals.openingBalance, true),
+        cell(summary.totals.income, true),
+        cell(summary.totals.expenses, true),
+        cell(''),
+        cell(''),
+        cell(summary.totals.closingBalance, true),
+      ],
+    ];
+
+    const sections: NodoPdf[] = [
+      this.createTableSection(
+        'Finanzas',
+        accountRows,
+        ['*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
+        2,
+      ),
+    ];
+
+    if (summary.categories.length > 0) {
+      const categoryRows: FilaPdf[] = [
+        [
+          {
+            text: 'Ingresos y egresos por categoría',
+            style: 'tableHeader',
+            colSpan: 4,
+          },
+          {},
+          {},
+          {},
+        ],
+        ['Categoría', 'Tipo', 'Movimientos', 'Monto'].map((text) => ({
+          text,
+          style: 'tableHeaderSmall',
+        })),
+        ...summary.categories.map((c) => [
+          cell(c.name),
+          cell(c.type === 'ingreso' ? 'Ingreso' : 'Egreso'),
+          cell(String(c.count)),
+          cell(c.total),
+        ]),
+        [
+          { ...cell('Flujo neto del mes (ingresos − egresos)', true), colSpan: 3 },
+          {},
+          {},
+          cell(summary.totals.netFlow, true),
+        ],
+      ];
+      sections.push(
+        this.createTableSection(
+          'Finanzas por categoría',
+          categoryRows,
+          ['*', 'auto', 'auto', 'auto'],
+          2,
+        ),
+      );
+    }
+
+    return sections;
   }
 
   private buildAjustesSection(ajustesTotals: AjustesTotals): NodoPdf {

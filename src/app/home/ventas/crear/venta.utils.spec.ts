@@ -137,6 +137,7 @@ describe('venta.utils', () => {
       expect(payload).toEqual({
         cliente: '11111111-1',
         medio_pago: 2,
+        pendiente_pago: false,
         tipo_documento: 3,
         documento: 125,
         productos: [

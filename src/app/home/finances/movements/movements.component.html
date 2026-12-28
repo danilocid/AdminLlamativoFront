@@ -1,0 +1,210 @@
+<div class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6">
+        <h1 class="m-0">Movimientos</h1>
+      </div>
+      <div class="col-sm-6 text-sm-right mt-2 mt-sm-0">
+        <button class="btn btn-success mr-1 mb-1" (click)="newMovement('ingreso')">
+          <i class="fas fa-arrow-down"></i> Nuevo ingreso
+        </button>
+        <button class="btn btn-danger mr-1 mb-1" (click)="newMovement('egreso')">
+          <i class="fas fa-arrow-up"></i> Nuevo egreso
+        </button>
+        <button class="btn btn-info mb-1" (click)="newMovement('transferencia')">
+          <i class="fas fa-exchange-alt"></i> Nueva transferencia
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header">
+        <h4 class="card-title">Filtros</h4>
+      </div>
+      <div class="card-body pb-0">
+        <form (ngSubmit)="search()">
+          <div class="form-row">
+            <div class="form-group col-md-3">
+              <label for="filter-account">Cuenta</label>
+              <select id="filter-account" class="form-control" name="account" [(ngModel)]="filters.account">
+                <option [ngValue]="null">Todas</option>
+                <option *ngFor="let a of accounts" [ngValue]="a.id">
+                  {{ a.nombre }}{{ a.activa ? '' : ' (inactiva)' }}
+                </option>
+              </select>
+            </div>
+            <div class="form-group col-md-2">
+              <label for="filter-type">Tipo</label>
+              <select id="filter-type" class="form-control" name="type" [(ngModel)]="filters.type">
+                <option value="">Todos</option>
+                <option value="ingreso">Ingresos</option>
+                <option value="egreso">Egresos</option>
+                <option value="transferencia">Transferencias</option>
+              </select>
+            </div>
+            <div class="form-group col-md-3">
+              <label for="filter-category">Categoría</label>
+              <select
+                id="filter-category"
+                class="form-control"
+                name="category"
+                [(ngModel)]="filters.category"
+                [disabled]="filters.type === 'transferencia'"
+              >
+                <option [ngValue]="null">Todas</option>
+                <option *ngFor="let c of filterCategories" [ngValue]="c.id">
+                  {{ c.nombre }} ({{ c.tipo }})
+                </option>
+              </select>
+            </div>
+            <div class="form-group col-md-4">
+              <label for="filter-period">Período</label>
+              <app-date-range-picker
+                inputId="filter-period"
+                [range]="filters.range"
+                (rangeChange)="onRangeChange($event)"
+              ></app-date-range-picker>
+            </div>
+          </div>
+          <div class="form-row align-items-end">
+            <div class="form-group col-md">
+              <label for="filter-param">Descripción</label>
+              <input
+                id="filter-param"
+                class="form-control"
+                name="param"
+                placeholder="Buscar en la descripción"
+                [(ngModel)]="filters.param"
+              />
+            </div>
+            <div class="form-group col-md-auto">
+              <button type="submit" class="btn btn-primary mr-2">
+                <i class="fas fa-search"></i> Buscar
+              </button>
+              <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">
+                Limpiar
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h4 class="card-title">
+          {{ filteredAccount ? 'Movimientos de ' + filteredAccount.nombre : 'Todos los movimientos' }}
+          <small class="text-muted ml-2">{{ rangeLabel(loadedRange) }}</small>
+        </h4>
+        <div class="card-tools" *ngIf="filteredAccount">
+          Saldo actual:
+          <strong [class.text-danger]="(filteredAccount.balance ?? 0) < 0">
+            ${{ filteredAccount.balance ?? 0 | number: '1.0-0' }}
+          </strong>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-sm mb-0">
+            <thead>
+              <tr>
+                <th class="pl-3">Fecha</th>
+                <th>Tipo</th>
+                <th>Cuenta</th>
+                <th>Categoría</th>
+                <th>Descripción</th>
+                <th class="text-right">Monto</th>
+                <th class="text-right pr-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of movements">
+                <td class="pl-3 text-nowrap">{{ displayDate(m.fecha) }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [ngClass]="{
+                      'badge-success': m.tipo === 'ingreso',
+                      'badge-danger': m.tipo === 'egreso',
+                      'badge-info': m.tipo === 'transferencia'
+                    }"
+                    >{{ m.tipo }}</span
+                  >
+                </td>
+                <td>
+                  {{ m.cuenta.nombre }}
+                  <ng-container *ngIf="m.cuenta_destino">
+                    <i class="fas fa-long-arrow-alt-right mx-1"></i>{{ m.cuenta_destino.nombre }}
+                  </ng-container>
+                </td>
+                <td>{{ m.categoria?.nombre ?? '' }}</td>
+                <td>
+                  <a *ngIf="saleLink(m) as link; else plainDescription" [routerLink]="link">
+                    {{ m.descripcion || 'Ver venta' }}
+                  </a>
+                  <ng-template #plainDescription>{{ m.descripcion }}</ng-template>
+                </td>
+                <td
+                  class="text-right text-nowrap font-weight-bold"
+                  [class.text-success]="sign(m) === 1"
+                  [class.text-danger]="sign(m) === -1"
+                >
+                  {{ sign(m) === 1 ? '+' : sign(m) === -1 ? '-' : '' }}${{ m.monto | number: '1.0-0' }}
+                </td>
+                <td class="text-right text-nowrap pr-3">
+                  <button class="btn btn-sm btn-outline-primary mr-1" title="Editar" (click)="editMovement(m)">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button
+                    class="btn btn-sm btn-outline-danger"
+                    [title]="m.deletable ? 'Eliminar' : 'Es el cobro de una venta: no se puede eliminar'"
+                    [disabled]="!m.deletable"
+                    (click)="deleteMovement(m)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="!loading && movements.length === 0">
+                <td colspan="7" class="text-center text-muted py-3">
+                  No hay movimientos para los filtros elegidos
+                </td>
+              </tr>
+              <tr *ngIf="loading">
+                <td colspan="7" class="text-center text-muted py-3">
+                  <i class="fas fa-spinner fa-spin"></i> Cargando...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer d-flex justify-content-between align-items-center" *ngIf="total > pageSize">
+        <small class="text-muted">{{ total }} movimientos</small>
+        <ngb-pagination
+          class="mb-0"
+          [collectionSize]="total"
+          [pageSize]="pageSize"
+          [page]="page"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          size="sm"
+          (pageChange)="changePage($event)"
+        ></ngb-pagination>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-movement-form
+  [show]="showForm"
+  [movement]="editedMovement"
+  [initialType]="newMovementType"
+  [initialAccount]="filters.account"
+  (closed)="onFormClosed($event)"
+></app-movement-form>

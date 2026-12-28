@@ -33,7 +33,21 @@
             <p>ID: {{ idVenta }}</p>
           </div>
           <div class="col">
-            <p>Medio de pago: {{ venta.medio_pago.medio_de_pago }}</p>
+            <p>
+              Medio de pago: {{ venta.medio_pago.medio_de_pago }}
+              <ng-container *ngIf="payment">
+                <br />
+                <a
+                  *ngIf="payment.status === 'pending'"
+                  class="badge badge-warning"
+                  [routerLink]="['/finanzas/por-cobrar']"
+                  >Pendiente de pago</a
+                >
+                <span *ngIf="payment.status === 'paid'" class="badge badge-success">
+                  Pagada el {{ displayDate(payment.date) }} en {{ payment.account }}
+                </span>
+              </ng-container>
+            </p>
           </div>
           <div class="col">
             {{ venta.tipo_documento.tipo }}: {{ venta.documento }}
@@ -41,7 +55,7 @@
           <div class="col">
             <p>
               Fecha:
-              {{ venta.fecha | date: "EEEE dd/MM/yyyy HH:mm" : "UTC" }}
+              {{ venta.fecha | date: "EEEE dd/MM/yyyy HH:mm" }}
             </p>
           </div>
         </div>

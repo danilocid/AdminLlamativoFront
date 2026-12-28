@@ -71,6 +71,15 @@ export const ApiRequest = {
   getVentaMlById: environment.urlBackend + 'mercado-libre/ventas-ml',
   asociarVentaMl: environment.urlBackend + 'mercado-libre/ventas-ml/asociar',
   vincularVentaExistente: environment.urlBackend + 'mercado-libre/ventas-ml/vincular',
+
+  // finanzas (finances)
+  financeAccounts: environment.urlBackend + 'finances/accounts',
+  financeCategories: environment.urlBackend + 'finances/categories',
+  financeMovements: environment.urlBackend + 'finances/movements',
+  financeReceivables: environment.urlBackend + 'finances/receivables',
+  financeMlReleases: environment.urlBackend + 'finances/ml-releases',
+  financePaymentMethods: environment.urlBackend + 'finances/payment-methods',
+  financeSummary: environment.urlBackend + 'finances/summary',
 };
 /** @deprecated Usar `ApiResponse<T>` de `shared/models` (mismo formato, con `data` tipado) */
 export type ServerResponse<T = unknown> = ApiResponse<T>;

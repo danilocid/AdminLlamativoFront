@@ -1,0 +1,107 @@
+<div
+  class="modal fade"
+  [ngClass]="{ show: show }"
+  tabindex="-1"
+  [ngStyle]="{ display: show ? 'block' : 'none' }"
+  aria-modal="true"
+  role="dialog"
+  style="background: rgba(37, 37, 37, 0.5); backdrop-filter: blur(2px)"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ account ? 'Editar cuenta' : 'Nueva cuenta' }}
+        </h5>
+        <i
+          class="fas fa-times fa-lg"
+          aria-label="Cerrar"
+          (click)="close()"
+          style="cursor: pointer"
+        ></i>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <div class="form-group">
+            <label for="account-name">Nombre *</label>
+            <input
+              id="account-name"
+              class="form-control"
+              formControlName="nombre"
+              placeholder="Ej: BancoEstado, Fondo mutuo"
+              [class.is-invalid]="isInvalid('nombre')"
+            />
+            <div class="invalid-feedback">Indica un nombre.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="account-type">Tipo *</label>
+            <select id="account-type" class="form-control" formControlName="tipo">
+              <option *ngFor="let t of accountTypes" [value]="t.value">
+                {{ t.label }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="account-balance">Saldo inicial *</label>
+              <input
+                id="account-balance"
+                type="number"
+                step="1"
+                class="form-control"
+                formControlName="saldo_inicial"
+                [class.is-invalid]="isInvalid('saldo_inicial')"
+              />
+            </div>
+            <div class="form-group col-md-6">
+              <label for="account-date">Saldo al día *</label>
+              <input
+                id="account-date"
+                type="date"
+                class="form-control"
+                formControlName="fecha_saldo_inicial"
+                [class.is-invalid]="isInvalid('fecha_saldo_inicial')"
+              />
+            </div>
+          </div>
+          <small class="form-text text-muted mb-3">
+            Saldo que tenía la cuenta al comenzar ese día. Los movimientos no
+            pueden ser anteriores a esa fecha.
+          </small>
+
+          <div class="form-group">
+            <label for="account-notes">Observaciones</label>
+            <textarea
+              id="account-notes"
+              class="form-control"
+              rows="2"
+              formControlName="observaciones"
+            ></textarea>
+          </div>
+
+          <div class="form-check mb-3">
+            <input
+              id="account-active"
+              type="checkbox"
+              class="form-check-input"
+              formControlName="activa"
+            />
+            <label class="form-check-label" for="account-active">
+              Activa (las cuentas inactivas no reciben movimientos nuevos)
+            </label>
+          </div>
+
+          <div class="text-center">
+            <button class="btn btn-success mr-3" type="submit">Guardar</button>
+            <button class="btn btn-danger" type="button" (click)="close()">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

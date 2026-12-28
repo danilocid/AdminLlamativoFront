@@ -1,0 +1,68 @@
+<div
+  ngbDropdown
+  class="date-range-picker"
+  autoClose="outside"
+  container="body"
+  placement="bottom-start bottom-end top-start top-end"
+  (openChange)="onOpenChange($event)"
+>
+  <button
+    type="button"
+    class="form-control date-range-picker__toggle"
+    [id]="inputId"
+    ngbDropdownToggle
+  >
+    <span class="text-truncate">{{ label }}</span>
+    <i class="far fa-calendar-alt ml-2"></i>
+  </button>
+
+  <div ngbDropdownMenu class="date-range-picker__menu">
+    <div class="date-range-picker__body">
+      <ul class="date-range-picker__periods">
+        <li *ngFor="let p of periods">
+          <button
+            type="button"
+            class="btn btn-link"
+            [class.active]="selectedPeriod === p.value"
+            (click)="choosePeriod(p.value)"
+          >
+            {{ p.label }}
+          </button>
+        </li>
+      </ul>
+
+      <ngb-datepicker
+        [displayMonths]="displayMonths"
+        [dayTemplate]="dayTpl"
+        [firstDayOfWeek]="1"
+        navigation="arrows"
+        outsideDays="hidden"
+        (dateSelect)="onDateSelection($event)"
+      ></ngb-datepicker>
+    </div>
+
+    <div class="date-range-picker__footer">
+      <button type="button" class="btn btn-outline-secondary mr-2" (click)="cancel()">
+        Cancelar
+      </button>
+      <button type="button" class="btn btn-primary" [disabled]="!fromDate" (click)="apply()">
+        Aplicar
+      </button>
+    </div>
+  </div>
+</div>
+
+<ng-template #dayTpl let-date let-focused="focused">
+  <span
+    class="date-range-picker__day"
+    [class.focused]="focused"
+    [class.edge]="isEdge(date)"
+    [class.start]="date.equals(fromDate)"
+    [class.end]="date.equals(toDate)"
+    [class.inside]="isInside(date) || isHovered(date)"
+    (mouseenter)="hoveredDate = date"
+    (mouseleave)="hoveredDate = null"
+  >
+    {{ date.day }}
+  </span>
+</ng-template>

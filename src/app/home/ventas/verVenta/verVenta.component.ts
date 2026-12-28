@@ -8,7 +8,12 @@ import { Sale, SaleDetail } from 'src/app/shared/models/sale.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TableColumn } from 'src/app/shared/components/simple-table/simple-table.component';
 import { mensajeDeError } from 'src/app/shared/models/api-response.model';
-import { ApiResponse, SaleExtraCost } from 'src/app/shared/models';
+import {
+  ApiResponse,
+  SaleExtraCost,
+  SalePayment,
+  displayDate,
+} from 'src/app/shared/models';
 @Component({
   standalone: false,
   selector: 'app-ver-venta',
@@ -20,6 +25,9 @@ export class VerVentaComponent implements OnInit {
   detalleVenta: SaleDetail[] = [];
   date = new Date();
   idVenta: string | null = null;
+  /** Estado de pago según Finanzas (null si no lo sabe) */
+  payment: SalePayment | null = null;
+  readonly displayDate = displayDate;
 
   formatCurrency = (value: number) =>
     '$' +
@@ -113,6 +121,7 @@ export class VerVentaComponent implements OnInit {
           sale: Sale;
           details: SaleDetail[];
           extraCosts: SaleExtraCost[];
+          payment: SalePayment | null;
         }>
       >(ApiRequest.getSales + '/' + this.idVenta)
       .subscribe({
@@ -120,6 +129,7 @@ export class VerVentaComponent implements OnInit {
         this.venta = resp.data.sale;
         this.venta.extraCosts = resp.data.extraCosts;
         this.detalleVenta = resp.data.details;
+        this.payment = resp.data.payment ?? null;
         this.spinner.hide();
       },
       error: (error) => {

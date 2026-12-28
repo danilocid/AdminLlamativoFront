@@ -1003,6 +1003,150 @@
         </div>
       </div>
     </div>
+    <!-- Finanzas -->
+    <div class="card" *ngIf="financeSummary && financeSummary.accounts.length > 0">
+      <div class="card-header">
+        <h4 class="card-title">Finanzas</h4>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3">
+            <div class="info-box bg-light">
+              <span class="info-box-icon bg-secondary"
+                ><i class="fas fa-flag"></i
+              ></span>
+              <div class="info-box-content">
+                <span class="info-box-text">Saldo inicial</span>
+                <span class="info-box-number"
+                  >${{ financeSummary.totals.openingBalance | number: "1.0-0" }}</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="info-box bg-light">
+              <span class="info-box-icon bg-success"
+                ><i class="fas fa-arrow-down"></i
+              ></span>
+              <div class="info-box-content">
+                <span class="info-box-text">Ingresos</span>
+                <span class="info-box-number"
+                  >${{ financeSummary.totals.income | number: "1.0-0" }}</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="info-box bg-light">
+              <span class="info-box-icon bg-danger"
+                ><i class="fas fa-arrow-up"></i
+              ></span>
+              <div class="info-box-content">
+                <span class="info-box-text">Egresos</span>
+                <span class="info-box-number"
+                  >${{ financeSummary.totals.expenses | number: "1.0-0" }}</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="info-box bg-light">
+              <span class="info-box-icon bg-primary"
+                ><i class="fas fa-coins"></i
+              ></span>
+              <div class="info-box-content">
+                <span class="info-box-text">Saldo final</span>
+                <span class="info-box-number"
+                  >${{ financeSummary.totals.closingBalance | number: "1.0-0" }}</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h5 class="mt-2">Saldos por cuenta</h5>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped">
+            <thead>
+              <tr>
+                <th>Cuenta</th>
+                <th class="text-right">Saldo inicial</th>
+                <th class="text-right">Ingresos</th>
+                <th class="text-right">Egresos</th>
+                <th class="text-right">Transf. recibidas</th>
+                <th class="text-right">Transf. enviadas</th>
+                <th class="text-right">Saldo final</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let account of financeSummary.accounts">
+                <td>{{ account.name }}</td>
+                <td class="text-right">${{ account.openingBalance | number: "1.0-0" }}</td>
+                <td class="text-right">${{ account.income | number: "1.0-0" }}</td>
+                <td class="text-right">${{ account.expenses | number: "1.0-0" }}</td>
+                <td class="text-right">${{ account.transfersIn | number: "1.0-0" }}</td>
+                <td class="text-right">${{ account.transfersOut | number: "1.0-0" }}</td>
+                <td class="text-right font-weight-bold" [class.text-danger]="account.closingBalance < 0">
+                  ${{ account.closingBalance | number: "1.0-0" }}
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="font-weight-bold">
+                <td>Total</td>
+                <td class="text-right">${{ financeSummary.totals.openingBalance | number: "1.0-0" }}</td>
+                <td class="text-right">${{ financeSummary.totals.income | number: "1.0-0" }}</td>
+                <td class="text-right">${{ financeSummary.totals.expenses | number: "1.0-0" }}</td>
+                <td></td>
+                <td></td>
+                <td class="text-right">${{ financeSummary.totals.closingBalance | number: "1.0-0" }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <ng-container *ngIf="financeSummary.categories.length > 0">
+          <h5 class="mt-2">Ingresos y egresos por categoría</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-striped">
+              <thead>
+                <tr>
+                  <th>Categoría</th>
+                  <th>Tipo</th>
+                  <th class="text-right">Movimientos</th>
+                  <th class="text-right">Monto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let category of financeSummary.categories">
+                  <td>{{ category.name }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="category.type === 'ingreso' ? 'badge-success' : 'badge-danger'"
+                      >{{ category.type }}</span
+                    >
+                  </td>
+                  <td class="text-right">{{ category.count }}</td>
+                  <td class="text-right">${{ category.total | number: "1.0-0" }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="font-weight-bold">
+                  <td colspan="3">Flujo neto del mes (ingresos − egresos)</td>
+                  <td
+                    class="text-right"
+                    [class.text-danger]="financeSummary.totals.netFlow < 0"
+                  >
+                    ${{ financeSummary.totals.netFlow | number: "1.0-0" }}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </ng-container>
+      </div>
+    </div>
   </div>
 </section>
 <app-agregar-datos-reporte

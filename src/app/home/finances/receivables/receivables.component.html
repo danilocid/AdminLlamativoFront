@@ -1,0 +1,103 @@
+<div class="content-header">
+  <div class="container-fluid">
+    <h1 class="m-0">Ventas por cobrar</h1>
+  </div>
+</div>
+
+<section class="content">
+  <div class="container-fluid" *ngIf="receivables as r">
+    <div class="row">
+      <div class="col-lg-4 col-md-6">
+        <div class="small-box bg-warning">
+          <div class="inner">
+            <h3>${{ r.total | number: '1.0-0' }}</h3>
+            <p>Te deben ({{ r.sales.length }} {{ r.sales.length === 1 ? 'venta' : 'ventas' }})</p>
+          </div>
+          <div class="icon"><i class="fas fa-hand-holding-usd"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h4 class="card-title">Ventas pendientes de pago</h4>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-sm mb-0">
+            <thead>
+              <tr>
+                <th class="pl-3">Fecha</th>
+                <th>Venta</th>
+                <th>Cliente</th>
+                <th class="text-right">Total</th>
+                <th class="pr-3"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let s of r.sales">
+                <td class="pl-3 text-nowrap">{{ displayDate(s.date) }}</td>
+                <td>
+                  <a [routerLink]="['/ventas/ver', s.id]">#{{ s.id }}</a>
+                  <div class="small text-muted">{{ s.document }}</div>
+                </td>
+                <td>{{ s.client }}</td>
+                <td class="text-right font-weight-bold">${{ s.total | number: '1.0-0' }}</td>
+                <td class="text-right pr-3">
+                  <button type="button" class="btn btn-sm btn-success text-nowrap" (click)="open(s)">
+                    Registrar pago
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="r.sales.length === 0">
+                <td colspan="5" class="text-center text-muted py-3">
+                  No hay ventas pendientes de pago
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div
+  *ngIf="sale as s"
+  class="modal fade show"
+  tabindex="-1"
+  aria-modal="true"
+  role="dialog"
+  style="display: block; background: rgba(37, 37, 37, 0.5); backdrop-filter: blur(2px)"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Pago de la venta #{{ s.id }}</h5>
+        <i class="fas fa-times fa-lg" aria-label="Cerrar" (click)="close()" style="cursor: pointer"></i>
+      </div>
+      <div class="modal-body">
+        <p>
+          {{ s.client }} paga <strong>${{ s.total | number: '1.0-0' }}</strong>, el total de la venta.
+        </p>
+        <form (ngSubmit)="save()">
+          <div class="form-group">
+            <label for="payment-account">Cuenta que recibe *</label>
+            <select id="payment-account" class="form-control" name="cuenta_id" [(ngModel)]="form.cuenta_id">
+              <option [ngValue]="null" disabled>Seleccione una cuenta</option>
+              <option *ngFor="let a of accounts" [ngValue]="a.id">{{ a.nombre }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="payment-date">Fecha del pago *</label>
+            <input id="payment-date" type="date" class="form-control" name="fecha" [max]="today" [(ngModel)]="form.fecha" />
+          </div>
+          <div class="text-center">
+            <button class="btn btn-success mr-3" type="submit">Guardar</button>
+            <button class="btn btn-danger" type="button" (click)="close()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

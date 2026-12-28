@@ -1,0 +1,6 @@
+
+// Encabezados de submenú (Inventario, Finanzas): se abren con un clic
+.nav-sidebar > .nav-item > .nav-link[role='button'] {
+  cursor: pointer;
+  user-select: none;
+}

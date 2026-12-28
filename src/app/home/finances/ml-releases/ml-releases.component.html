@@ -1,0 +1,141 @@
+<div class="content-header">
+  <div class="container-fluid">
+    <h1 class="m-0">Dinero por liberar</h1>
+  </div>
+</div>
+
+<section class="content">
+  <div class="container-fluid" *ngIf="pending as p">
+    <div class="row">
+      <div class="col-lg-4 col-md-6">
+        <div class="small-box bg-info">
+          <div class="inner">
+            <h3>${{ p.totalExpected | number: '1.0-0' }}</h3>
+            <p>Estimado por recibir ({{ p.sales.length }} {{ p.sales.length === 1 ? 'venta' : 'ventas' }})</p>
+          </div>
+          <div class="icon"><i class="fas fa-hourglass-half"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h4 class="card-title">Ventas de Mercado Libre pagadas</h4>
+        <div class="card-tools" *ngIf="p.since">
+          <div class="custom-control custom-switch">
+            <input
+              type="checkbox"
+              class="custom-control-input"
+              id="include-older"
+              [(ngModel)]="includeOlder"
+              (ngModelChange)="load()"
+            />
+            <label class="custom-control-label" for="include-older">
+              Incluir anteriores al {{ displayDate(p.since) }}
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <p class="text-muted small px-3 pt-3 mb-2">
+          El monto a recibir es una estimación: Mercado Libre puede descontar un
+          envío distinto al guardado. Corrígelo al registrar la liberación.
+        </p>
+        <div class="table-responsive">
+          <table class="table table-hover table-sm mb-0">
+            <thead>
+              <tr>
+                <th class="pl-3">Fecha</th>
+                <th>Venta</th>
+                <th class="text-right">Total</th>
+                <th class="text-right">Comisión</th>
+                <th class="text-right">Envío</th>
+                <th class="text-right">A recibir</th>
+                <th class="pr-3"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let s of p.sales">
+                <td class="pl-3 text-nowrap">{{ displayDate(s.date) }}</td>
+                <td>
+                  <a [routerLink]="['/mercado-libre/ventas-ml/ver', s.id]">{{ s.shipmentId }}</a>
+                  <div class="small text-muted">{{ s.buyer }}</div>
+                </td>
+                <td class="text-right">${{ s.total | number: '1.0-0' }}</td>
+                <td class="text-right text-danger">{{ s.commission ? '-' : '' }}${{ s.commission | number: '1.0-0' }}</td>
+                <td class="text-right text-danger">{{ s.shipping ? '-' : '' }}${{ s.shipping | number: '1.0-0' }}</td>
+                <td class="text-right font-weight-bold">${{ s.expected | number: '1.0-0' }}</td>
+                <td class="text-right pr-3">
+                  <button type="button" class="btn btn-sm btn-success text-nowrap" (click)="open(s)">
+                    Registrar liberación
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="p.sales.length === 0">
+                <td colspan="7" class="text-center text-muted py-3">
+                  No hay dinero por liberar
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div
+  *ngIf="sale as s"
+  class="modal fade show"
+  tabindex="-1"
+  aria-modal="true"
+  role="dialog"
+  style="display: block; background: rgba(37, 37, 37, 0.5); backdrop-filter: blur(2px)"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Liberación de la venta {{ s.shipmentId }}</h5>
+        <i class="fas fa-times fa-lg" aria-label="Cerrar" (click)="close()" style="cursor: pointer"></i>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">
+          Total ${{ s.total | number: '1.0-0' }}, menos comisión de
+          ${{ s.commission | number: '1.0-0' }} y envío de
+          ${{ s.shipping | number: '1.0-0' }}.
+        </p>
+        <form (ngSubmit)="save()">
+          <div class="form-group">
+            <label for="release-account">Cuenta que recibe *</label>
+            <select id="release-account" class="form-control" name="cuenta_id" [(ngModel)]="form.cuenta_id">
+              <option [ngValue]="null" disabled>Seleccione una cuenta</option>
+              <option *ngFor="let a of accounts" [ngValue]="a.id">{{ a.nombre }}</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="release-date">Fecha de liberación *</label>
+              <input id="release-date" type="date" class="form-control" name="fecha" [max]="today" [(ngModel)]="form.fecha" />
+            </div>
+            <div class="form-group col-md-6">
+              <label for="release-amount">Monto recibido *</label>
+              <input
+                id="release-amount"
+                type="number"
+                min="1"
+                step="1"
+                class="form-control"
+                name="monto"
+                [(ngModel)]="form.monto"
+              />
+            </div>
+          </div>
+          <div class="text-center">
+            <button class="btn btn-success mr-3" type="submit">Guardar</button>
+            <button class="btn btn-danger" type="button" (click)="close()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

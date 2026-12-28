@@ -13,7 +13,6 @@
     <nav class="mt-2">
       <ul
         class="nav nav-pills nav-sidebar flex-column"
-        data-widget="treeview"
         role="menu"
         data-accordion="false"
       >
@@ -51,8 +50,14 @@
             <p>Articulos</p>
           </a>
         </li>
-        <li class="nav-item" [class.menu-open]="isActive('inventario')">
-          <a class="nav-link" [class.active]="isActive('inventario')">
+        <li class="nav-item" [class.menu-open]="isMenuOpen('inventario')">
+          <a
+            class="nav-link"
+            role="button"
+            [class.active]="isActive('inventario')"
+            [attr.aria-expanded]="isMenuOpen('inventario')"
+            (click)="toggleMenu('inventario')"
+          >
             <i class="nav-icon fas fa-warehouse"></i>
             <p>
               Inventario
@@ -123,6 +128,85 @@
             <i class="nav-icon fas fa-file-invoice-dollar"></i>
             <p>Compras</p>
           </a>
+        </li>
+
+        <li class="nav-item" [class.menu-open]="isMenuOpen('finanzas')">
+          <a
+            class="nav-link"
+            role="button"
+            [class.active]="isActive('finanzas')"
+            [attr.aria-expanded]="isMenuOpen('finanzas')"
+            (click)="toggleMenu('finanzas')"
+          >
+            <i class="nav-icon fas fa-coins"></i>
+            <p>
+              Finanzas
+              <i class="right fas fa-angle-left"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a
+                [routerLink]="['finanzas']"
+                [routerLinkActive]="['active']"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="nav-link"
+              >
+                <i class="far fa-circle nav-icon"></i>
+                <p>Cuentas</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                [routerLink]="['finanzas/movimientos']"
+                [routerLinkActive]="['active']"
+                class="nav-link"
+              >
+                <i class="far fa-circle nav-icon"></i>
+                <p>Movimientos</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                [routerLink]="['finanzas/por-cobrar']"
+                [routerLinkActive]="['active']"
+                class="nav-link"
+              >
+                <i class="far fa-circle nav-icon"></i>
+                <p>Por cobrar</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                [routerLink]="['finanzas/por-liberar']"
+                [routerLinkActive]="['active']"
+                class="nav-link"
+              >
+                <i class="far fa-circle nav-icon"></i>
+                <p>Por liberar</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                [routerLink]="['finanzas/categorias']"
+                [routerLinkActive]="['active']"
+                class="nav-link"
+              >
+                <i class="far fa-circle nav-icon"></i>
+                <p>Categorías</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                [routerLink]="['finanzas/medios-de-pago']"
+                [routerLinkActive]="['active']"
+                class="nav-link"
+              >
+                <i class="far fa-circle nav-icon"></i>
+                <p>Medios de pago</p>
+              </a>
+            </li>
+          </ul>
         </li>
 
         <li class="nav-item">

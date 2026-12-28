@@ -1,0 +1,61 @@
+<div class="content-header">
+  <div class="container-fluid">
+    <h1 class="m-0">Medios de pago</h1>
+  </div>
+</div>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header">
+        <h4 class="card-title">Cuenta que recibe cada medio de pago</h4>
+      </div>
+      <div class="card-body">
+        <p class="text-muted">
+          Cada venta directa nueva registra un ingreso por su total en la cuenta
+          elegida. Los cambios no afectan a las ventas anteriores. Las ventas de
+          Mercado Libre no generan cobro, porque su pago se libera después y por
+          menos del total.
+        </p>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead>
+              <tr>
+                <th>Medio de pago</th>
+                <th>Cuenta</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of paymentMethods">
+                <td class="align-middle">{{ m.name }}</td>
+                <td>
+                  <select
+                    class="form-control form-control-sm"
+                    [attr.aria-label]="'Cuenta para ' + m.name"
+                    [(ngModel)]="selected[m.id]"
+                  >
+                    <option [ngValue]="null">Sin cobro automático</option>
+                    <option *ngFor="let a of accounts" [ngValue]="a.id">
+                      {{ a.nombre }}
+                    </option>
+                  </select>
+                </td>
+                <td class="text-right">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-success"
+                    [disabled]="!hasChanged(m)"
+                    (click)="save(m)"
+                  >
+                    Guardar
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

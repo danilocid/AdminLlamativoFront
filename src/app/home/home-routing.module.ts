@@ -34,6 +34,11 @@ const routes: Routes = [
       import('./compras/compras.module').then((m) => m.ComprasModule),
   },
   {
+    path: 'finanzas',
+    loadChildren: () =>
+      import('./finances/finances.module').then((m) => m.FinancesModule),
+  },
+  {
     path: 'reportes',
     loadChildren: () =>
       import('./reportes/reportes.module').then((m) => m.ReportesModule),

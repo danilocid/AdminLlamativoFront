@@ -12,7 +12,8 @@
     "watch": "ng build --watch --configuration production",
     "test": "set NODE_OPTIONS=--no-deprecation && ng test",
     "deploy": "set NODE_OPTIONS=--no-deprecation && pnpm version patch && ng build --configuration production && firebase deploy",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "dev": "ng serve --configuration dev --host 0.0.0.0 --ssl"
   },
   "private": true,
   "dependencies": {

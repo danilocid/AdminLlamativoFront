@@ -1,0 +1,173 @@
+// Sin encapsulación (el menú se dibuja en <body>): todo cuelga de .date-range-picker*
+
+.date-range-picker__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+
+  // ngbDropdownToggle agrega la flecha de Bootstrap; acá basta el ícono
+  &.dropdown-toggle::after {
+    display: none;
+  }
+}
+
+.date-range-picker__menu {
+  // ng-bootstrap usa variables de Bootstrap 5 que Bootstrap 4 no define
+  --bs-border-color: #dee2e6;
+  --bs-tertiary-bg: #fff;
+  --bs-info: #17a2b8;
+  --bs-text-muted: #6c757d;
+
+  padding: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15);
+  z-index: 1060;
+}
+
+.date-range-picker__body {
+  display: flex;
+  padding: 0.75rem;
+}
+
+.date-range-picker__periods {
+  list-style: none;
+  margin: 0 0.75rem 0 0;
+  padding: 0 0.75rem 0 0;
+  border-right: 1px solid #dee2e6;
+  min-width: 140px;
+
+  .btn-link {
+    display: block;
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    text-align: left;
+    white-space: nowrap;
+    border-radius: 0.25rem;
+
+    &:hover,
+    &.active {
+      background: #e7f1ff;
+      text-decoration: none;
+    }
+
+    &.active {
+      font-weight: 600;
+    }
+  }
+}
+
+.date-range-picker__menu ngb-datepicker {
+  border: 0;
+
+  // Texto para lectores de pantalla: la clase es de Bootstrap 5, en el 4 no existe
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ngb-dp-header,
+  .ngb-dp-weekdays {
+    background: transparent;
+    border-bottom: 0;
+  }
+
+  .ngb-dp-month-name {
+    background: transparent;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  .ngb-dp-weekday {
+    color: #6c757d;
+    font-style: normal;
+    text-transform: capitalize;
+  }
+
+  .ngb-dp-weekday,
+  .ngb-dp-day {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .ngb-dp-month + .ngb-dp-month {
+    margin-left: 1rem;
+  }
+
+  // ng-bootstrap pinta su propio fondo al día enfocado/elegido: lo controla el template
+  .ngb-dp-day:focus,
+  .ngb-dp-day .btn-light,
+  .ngb-dp-day.disabled {
+    outline: none;
+    background: transparent;
+  }
+}
+
+.date-range-picker__day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+
+  &:hover {
+    background: #e9ecef;
+    border-radius: 50%;
+  }
+
+  &.focused {
+    box-shadow: inset 0 0 0 1px #80bdff;
+    border-radius: 50%;
+  }
+
+  &.inside {
+    background: #dbe9ff;
+    border-radius: 0;
+  }
+
+  &.edge {
+    background: #007bff;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 50%;
+  }
+
+  &.start.edge:not(.end) {
+    border-radius: 50% 0 0 50%;
+  }
+
+  &.end.edge:not(.start) {
+    border-radius: 0 50% 50% 0;
+  }
+}
+
+.date-range-picker__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+}
+
+@media (max-width: 575.98px) {
+  .date-range-picker__body {
+    flex-direction: column;
+  }
+
+  .date-range-picker__periods {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 0 0.5rem;
+    padding: 0 0 0.5rem;
+    border-right: 0;
+    border-bottom: 1px solid #dee2e6;
+
+    .btn-link {
+      width: auto;
+    }
+  }
+}

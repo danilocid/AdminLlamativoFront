@@ -1,0 +1,84 @@
+<div class="content-header">
+  <div class="container-fluid">
+    <h1 class="m-0">Categorías de movimientos</h1>
+  </div>
+</div>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header">
+        <h4 class="card-title">
+          {{ form.id ? 'Editar categoría' : 'Nueva categoría' }}
+        </h4>
+      </div>
+      <div class="card-body">
+        <form (ngSubmit)="save()" class="form-row align-items-end">
+          <div class="form-group col-md-5">
+            <label for="category-name">Nombre</label>
+            <input
+              id="category-name"
+              class="form-control"
+              name="nombre"
+              maxlength="100"
+              [(ngModel)]="form.nombre"
+              placeholder="Ej: Publicidad"
+            />
+          </div>
+          <div class="form-group col-md-3">
+            <label for="category-type">Tipo</label>
+            <select id="category-type" class="form-control" name="tipo" [(ngModel)]="form.tipo">
+              <option value="ingreso">Ingreso</option>
+              <option value="egreso">Egreso</option>
+            </select>
+          </div>
+          <div class="form-group col-md-2">
+            <div class="form-check mb-2">
+              <input
+                id="category-active"
+                type="checkbox"
+                class="form-check-input"
+                name="activa"
+                [(ngModel)]="form.activa"
+              />
+              <label class="form-check-label" for="category-active">Activa</label>
+            </div>
+          </div>
+          <div class="form-group col-md-2 text-right">
+            <button type="submit" class="btn btn-success mr-1">Guardar</button>
+            <button type="button" class="btn btn-outline-secondary" *ngIf="form.id" (click)="cancel()">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6" *ngFor="let group of groups">
+        <div class="card" [ngClass]="'card-outline card-' + group.color">
+          <div class="card-header">
+            <h4 class="card-title">{{ group.title }}</h4>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-sm table-hover mb-0">
+              <tbody>
+                <tr *ngFor="let c of byType(group.type)" [class.text-muted]="!c.activa">
+                  <td class="pl-3">
+                    {{ c.nombre }}
+                    <span class="badge badge-secondary ml-2" *ngIf="!c.activa">Inactiva</span>
+                  </td>
+                  <td class="text-right pr-3">
+                    <button class="btn btn-sm btn-outline-primary" title="Editar" (click)="edit(c)">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

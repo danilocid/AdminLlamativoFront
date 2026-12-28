@@ -58,6 +58,7 @@ export class FinalizaVentaComponent implements OnInit {
       id_medio_pago: [null, Validators.required],
       id_tipo_documento: [null, Validators.required],
       numero_documento: ['1', Validators.required],
+      pendiente_pago: [false],
     });
     this.loadData();
   }
@@ -156,26 +157,37 @@ export class FinalizaVentaComponent implements OnInit {
     );
 
     this.spinner.show();
-    this.apiService.post<ApiResponse>(ApiRequest.getSales, venta).subscribe({
-      next: () => {
-        this.spinner.hide();
-        this.alertSV.alertBasic(
-          'Aviso',
-          'Venta generada correctamente',
-          'success',
-        );
-        this.router.navigate(['/ventas']);
-      },
-      error: (error: ApiError) => {
-        this.spinner.hide();
-        // El backend explica el motivo (sin stock, documento repetido, etc.)
-        this.alertSV.alertBasic(
-          'Error al generar la venta',
-          mensajeDeError(error, 'No se pudo generar la venta'),
-          'error',
-        );
-      },
-    });
+    this.apiService
+      .post<ApiResponse<{ id: number; collectionAccount: string | null }>>(
+        ApiRequest.getSales,
+        venta,
+      )
+      .subscribe({
+        next: (resp) => {
+          this.spinner.hide();
+          // Cuenta donde Finanzas registró el cobro, si el medio de pago tiene una
+          const cuenta = resp.data?.collectionAccount;
+          this.alertSV.alertBasic(
+            'Aviso',
+            venta.pendiente_pago
+              ? 'Venta generada correctamente. Quedó pendiente de pago en Finanzas → Por cobrar.'
+              : cuenta
+                ? `Venta generada correctamente. Cobro registrado en ${cuenta}.`
+                : 'Venta generada correctamente',
+            'success',
+          );
+          this.router.navigate(['/ventas']);
+        },
+        error: (error: ApiError) => {
+          this.spinner.hide();
+          // El backend explica el motivo (sin stock, documento repetido, etc.)
+          this.alertSV.alertBasic(
+            'Error al generar la venta',
+            mensajeDeError(error, 'No se pudo generar la venta'),
+            'error',
+          );
+        },
+      });
   }
 
   showExtraSalesCostModal() {
