@@ -35,6 +35,7 @@ export const ApiRequest = {
   //reports
   dashboardReport: environment.urlBackend + 'products/inventory',
   getReporteMensual: environment.urlBackend + 'reports/monthly-sales',
+  getAnnualReport: environment.urlBackend + 'reports/annual',
   getTipoDatosReportes: environment.urlBackend + 'reports/data-types',
 
   getReportData: environment.urlBackend + 'reports/data',

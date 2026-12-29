@@ -18,6 +18,7 @@ import {
 import { Purchase } from '../models/purchase.model';
 import { Reception } from '../models/receptions.model';
 import { MonthlyFinanceSummary } from '../models/finance.model';
+import { AnnualCell, AnnualSection } from '../utils/annual-report.util';
 
 @Injectable({
   providedIn: 'root',
@@ -83,8 +84,7 @@ export class PdfGeneratorService {
 
     const docDefinition = this.createDocDefinition(
       content2,
-      month,
-      year,
+      `Reporte mensual ${monthName} ${year}`,
       version,
       todayDate,
     );
@@ -92,6 +92,97 @@ export class PdfGeneratorService {
     configurarFuentesPdf();
 
     pdfMake.createPdf(docDefinition).open();
+  }
+
+  /** Resumen de un año comparado con los dos anteriores, sin detalles */
+  generateAnnualReportPdf(
+    year: number,
+    sections: AnnualSection[],
+    version: string,
+  ): void {
+    const today = new Date();
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const day = `${pad(today.getDate())}/${pad(today.getMonth() + 1)}/${today.getFullYear()}`;
+    const time = `${pad(today.getHours())}:${pad(today.getMinutes())}`;
+    // Un año en curso se compara contra años completos: se avisa hasta cuándo llega
+    const scope =
+      year === today.getFullYear() ? ` (datos de ${year} hasta el ${day})` : '';
+
+    const content: ContenidoPdf[] = [
+      { text: `Reporte anual ${year}`, style: 'header' },
+      {
+        text: `Resumen operacional ${year}, ${year - 1} y ${year - 2}${scope}`,
+        style: 'subtitle',
+      },
+      {
+        canvas: [
+          {
+            type: 'line',
+            x1: 0,
+            y1: 0,
+            x2: 532,
+            y2: 0,
+            lineWidth: 1,
+            lineColor: '#e2e8f0',
+          },
+        ],
+        margin: [0, 5, 0, 0],
+      },
+      ...sections.map((section) => this.buildAnnualSection(section)),
+    ];
+
+    const docDefinition = this.createDocDefinition(
+      content,
+      `Reporte anual ${year}`,
+      version,
+      `${day} ${time}`,
+    );
+
+    configurarFuentesPdf();
+
+    pdfMake.createPdf(docDefinition).open();
+  }
+
+  private buildAnnualSection(section: AnnualSection): NodoPdf {
+    const { years, showCounts } = section;
+    const header = (text: string) => ({ text, style: 'tableHeaderSmall' });
+
+    const headerRows: FilaPdf[] = showCounts
+      ? [
+          [
+            { ...header(''), rowSpan: 2 },
+            ...years.flatMap((year) => [
+              { text: String(year), style: 'tableHeader', colSpan: 2 },
+              {},
+            ]),
+          ],
+          [{}, ...years.flatMap(() => [header('Cant.'), header('Monto')])],
+        ]
+      : [[header(''), ...years.map((year) => header(String(year)))]];
+
+    const valueCell = (cell: AnnualCell, style: string): NodoPdf =>
+      cell.variation === null
+        ? { text: cell.text, style }
+        : this.valueWithVariation(cell.text, cell.variation, style);
+
+    const rows: FilaPdf[] = section.rows.map((row) => {
+      const style = row.bold ? 'tableStyleBold' : 'tableStyle';
+      return [
+        { text: row.label, style, alignment: 'left' },
+        ...row.cells.flatMap((cell) =>
+          showCounts
+            ? [{ text: cell.count, style }, valueCell(cell, style)]
+            : [valueCell(cell, style)],
+        ),
+      ];
+    });
+
+    return this.createTableSection(
+      section.title,
+      [...headerRows, ...rows],
+      ['*', ...years.flatMap(() => (showCounts ? [28, 70] : [105]))],
+      headerRows.length,
+    );
   }
 
   private buildDataTable(data: ReportDataItem[]): FilaPdf[] {
@@ -1061,7 +1152,7 @@ export class PdfGeneratorService {
             widths: widths,
             keepWithHeaderRows: headerRows,
           },
-          layout: this.getTableLayout(),
+          layout: this.getTableLayout(headerRows > 1),
           margin: [0, 0, 0, 18],
         },
       ],
@@ -1114,16 +1205,10 @@ export class PdfGeneratorService {
 
   private createDocDefinition(
     content: ContenidoPdf[],
-    month: number,
-    year: number,
+    footerTitle: string,
     version: string,
     todayDate: string,
   ): NodoPdf {
-    const monthNames = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-    ];
-
     return {
       content: [
         {
@@ -1156,7 +1241,7 @@ export class PdfGeneratorService {
               ],
               [
                 {
-                  text: `Reporte mensual ${monthNames[month]} ${year}`,
+                  text: footerTitle,
                   style: 'footerLeft',
                   border: [false, false, false, false],
                 },
@@ -1340,7 +1425,19 @@ export class PdfGeneratorService {
     previous: number,
     style: string = 'tableStyle',
   ): NodoPdf {
-    const percentage = this.calculatePercentageVariation(current, previous);
+    return this.valueWithVariation(
+      value,
+      this.calculatePercentageVariation(current, previous),
+      style,
+    );
+  }
+
+  /** Valor con la variación debajo, en verde o rojo */
+  private valueWithVariation(
+    value: string,
+    percentage: number,
+    style: string,
+  ): NodoPdf {
     const percentageColor = percentage >= 0 ? '#16a34a' : '#dc2626';
     const percentageSign = percentage >= 0 ? '+' : '';
 

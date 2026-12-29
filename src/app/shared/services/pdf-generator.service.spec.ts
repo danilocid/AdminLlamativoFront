@@ -2,6 +2,8 @@
 import { TestBed } from '@angular/core/testing';
 import { PdfGeneratorService } from './pdf-generator.service';
 import * as pdfMake from 'pdfmake/build/pdfmake';
+import { buildAnnualSections } from '../utils/annual-report.util';
+import { AnnualReportYear } from '../models/annualReport.model';
 
 describe('PdfGeneratorService', () => {
   let service: PdfGeneratorService;
@@ -13,6 +15,35 @@ describe('PdfGeneratorService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('genera el PDF anual con una columna por año', () => {
+    const year = (value: number): AnnualReportYear => ({
+      year: value,
+      sales: {
+        count: 1, total: 1000, cost: 0, extraCosts: 0, profit: 0,
+        netProfit: 0, margin: 0, averageTicket: 1000,
+      },
+      documents: [{ id: 39, name: 'Boleta', count: 1, total: 1000 }],
+      purchases: { count: 0, total: 0, cost: 0 },
+      receptions: { count: 0, units: 0, netCost: 0, totalCost: 0 },
+      adjustments: { count: 0, unitsIn: 0, unitsOut: 0, totalCost: 0 },
+      finances: null,
+    });
+    const createPdf = spyOn(pdfMake, 'createPdf').and.returnValue({
+      open: jasmine.createSpy('open'),
+    } as any);
+
+    service.generateAnnualReportPdf(
+      2025,
+      buildAnnualSections({ year: 2025, years: [2025, 2024, 2023].map(year) }),
+      '1.0.0',
+    );
+
+    const definition = JSON.stringify(createPdf.calls.mostRecent().args[0]);
+    expect(definition).toContain('Reporte anual 2025');
+    expect(definition).toContain('DOCUMENTOS EMITIDOS');
+    expect(definition).toContain('"text":"2023"');
   });
 
   it('should generate PDF with valid data', () => {

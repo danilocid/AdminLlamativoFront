@@ -7,6 +7,7 @@ import { ReportesRoutingModule } from './reportes-routing.module';
 import { TipoDatosRepotesComponent } from './tipoDatosRepotes/tipoDatosRepotes.component';
 import { TipoDeDatosFormComponent } from './tipoDeDatosForm/tipoDeDatosForm.component';
 import { AgregarDatosReporteComponent } from './agregarDatosReporte/agregarDatosReporte.component';
+import { AnnualReportComponent } from './annualReport/annualReport.component';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
@@ -23,6 +24,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
     TipoDatosRepotesComponent,
     TipoDeDatosFormComponent,
     AgregarDatosReporteComponent,
+    AnnualReportComponent,
   ],
 })
 export class ReportesModule {}

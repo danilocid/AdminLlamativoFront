@@ -1,0 +1,97 @@
+<div class="content-header">
+  <div class="container-fluid">
+    <h1 class="m-0">Reporte anual</h1>
+  </div>
+</div>
+<section class="content">
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header">
+        <h4 class="card-title">Seleccionar año</h4>
+      </div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap" style="gap: 10px">
+          <select
+            class="form-control text-gray-800"
+            style="width: 100px"
+            aria-label="Año"
+            [(ngModel)]="selectedYear"
+          >
+            @for (year of yearList; track year) {
+              <option [ngValue]="year">{{ year }}</option>
+            }
+          </select>
+          <button type="button" class="btn btn-success" (click)="loadReport()">
+            Obtener datos <i class="fas fa-retweet"></i>
+          </button>
+          <button
+            type="button"
+            class="btn btn-success"
+            [disabled]="reportYear === null"
+            (click)="generatePdf()"
+          >
+            Generar PDF <i class="fas fa-file-pdf"></i>
+          </button>
+          <button type="button" class="btn btn-secondary" routerLink="..">
+            Reporte mensual <i class="fas fa-calendar-alt"></i>
+          </button>
+        </div>
+        @if (reportYear === currentYear) {
+          <p class="text-muted mt-3 mb-0">
+            El año {{ currentYear }} está en curso: se comparan sus datos hasta
+            hoy con los años anteriores completos.
+          </p>
+        }
+      </div>
+    </div>
+
+    @for (section of sections; track section.title) {
+      <div class="card">
+        <div class="card-header">
+          <h4 class="card-title">{{ section.title }}</h4>
+        </div>
+        <div class="card-body table-responsive">
+          <table class="table table-sm table-hover" [attr.aria-label]="section.title">
+            <thead>
+              <tr>
+                <th></th>
+                @for (year of section.years; track year) {
+                  @if (section.showCounts) {
+                    <th class="text-right">Cant. {{ year }}</th>
+                  }
+                  <th class="text-right">{{ year }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of section.rows; track $index) {
+                <tr [class.font-weight-bold]="row.bold">
+                  <td>{{ row.label }}</td>
+                  @for (cell of row.cells; track $index) {
+                    @if (section.showCounts) {
+                      <td class="text-right">{{ cell.count }}</td>
+                    }
+                    <td class="text-right">
+                      {{ cell.text }}
+                      @if (cell.variation !== null) {
+                        <small
+                          class="d-block"
+                          [ngClass]="
+                            cell.variation >= 0 ? 'text-success' : 'text-danger'
+                          "
+                        >
+                          ({{ cell.variation >= 0 ? "+" : ""
+                          }}{{ cell.variation }}%)
+                        </small>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+</section>

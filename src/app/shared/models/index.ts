@@ -11,6 +11,7 @@ export * from './product.model';
 export * from './productInventory.model';
 export * from './purchase.model';
 export * from './monthlyReport.model';
+export * from './annualReport.model';
 export * from './receptions.model';
 export * from './region.model';
 export * from './sale-extra-cost.model';

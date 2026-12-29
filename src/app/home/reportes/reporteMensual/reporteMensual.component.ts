@@ -17,6 +17,7 @@ import {
   ReportDataItem,
 } from 'src/app/shared/models/monthlyReport.model';
 import { ListStateService } from 'src/app/shared/services/list-state.service';
+import { isAnnualReportAvailable } from 'src/app/shared/utils/annual-report.util';
 import packageJson from '../../../../../package.json';
 import { AjustesTotals, ApiResponse, Purchase, PurchasesReport, RecepcionesTotals, Reception, ReportData, MonthlyFinanceSummary } from 'src/app/shared/models';
 
@@ -30,6 +31,8 @@ import { AjustesTotals, ApiResponse, Purchase, PurchasesReport, RecepcionesTotal
 export class ReporteMensualComponent implements OnInit {
   /** Clave en localStorage donde se guarda el período seleccionado */
   static readonly LIST_STATE_KEY = 'reporte-mensual';
+
+  readonly showAnnualReport = isAnnualReportAvailable();
 
   dateForm!: FormGroup;
   month!: number;
