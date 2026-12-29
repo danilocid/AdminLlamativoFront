@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "1.0.16",
+  "version": "1.0.17",
   "locale": "es_CL",
   "scripts": {
     "ng": "ng",
