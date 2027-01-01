@@ -1,10 +1,6 @@
 /// <reference types="jasmine" />
 import { AnnualReport, AnnualReportYear } from '../models/annualReport.model';
-import {
-  annualVariation,
-  buildAnnualSections,
-  isAnnualReportAvailable,
-} from './annual-report.util';
+import { annualVariation, buildAnnualSections } from './annual-report.util';
 
 const annualYear = (
   year: number,
@@ -22,6 +18,7 @@ const annualYear = (
     margin: 17.64,
     averageTicket: 0,
   },
+  taxesPaid: null,
   documents,
   purchases: { count: 0, total: 0, cost: 0 },
   receptions: { count: 0, units: 0, netCost: 0, totalCost: 0 },
@@ -84,11 +81,15 @@ describe('annual-report.util', () => {
     expect(cells.slice(1).map((c) => c.text)).toEqual(['—', '—']);
   });
 
-  it('solo está disponible en enero', () => {
-    expect(isAnnualReportAvailable(new Date(2027, 0, 1))).toBeTrue();
-    expect(isAnnualReportAvailable(new Date(2027, 0, 31, 23, 59))).toBeTrue();
-    expect(isAnnualReportAvailable(new Date(2027, 1, 1))).toBeFalse();
-    expect(isAnnualReportAvailable(new Date(2026, 11, 31))).toBeFalse();
+  it('muestra los impuestos pagados, y vacío el año sin datos', () => {
+    const [current, previous, oldest] = report.years;
+    const taxes = buildAnnualSections({
+      year: 2026,
+      years: [{ ...current, taxesPaid: 300 }, { ...previous, taxesPaid: 200 }, oldest],
+    })[0].rows.find((r) => r.label === 'Impuestos Pagados');
+
+    expect(taxes?.cells.map((c) => c.variation)).toEqual([null, 50, null]);
+    expect(taxes?.cells[2].text).toBe('—');
   });
 
   it('una pérdida que pasa a ganancia es una variación positiva', () => {

@@ -15,6 +15,8 @@ export interface AnnualReportYear {
     margin: number;
     averageTicket: number;
   };
+  /** `null` si no se cargó ningún mes */
+  taxesPaid: number | null;
   documents: { id: number; name: string; count: number; total: number }[];
   purchases: { count: number; total: number; cost: number };
   receptions: {

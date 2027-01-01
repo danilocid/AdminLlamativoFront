@@ -17,7 +17,6 @@ import {
   ReportDataItem,
 } from 'src/app/shared/models/monthlyReport.model';
 import { ListStateService } from 'src/app/shared/services/list-state.service';
-import { isAnnualReportAvailable } from 'src/app/shared/utils/annual-report.util';
 import packageJson from '../../../../../package.json';
 import { AjustesTotals, ApiResponse, Purchase, PurchasesReport, RecepcionesTotals, Reception, ReportData, MonthlyFinanceSummary } from 'src/app/shared/models';
 
@@ -31,8 +30,6 @@ import { AjustesTotals, ApiResponse, Purchase, PurchasesReport, RecepcionesTotal
 export class ReporteMensualComponent implements OnInit {
   /** Clave en localStorage donde se guarda el período seleccionado */
   static readonly LIST_STATE_KEY = 'reporte-mensual';
-
-  readonly showAnnualReport = isAnnualReportAvailable();
 
   dateForm!: FormGroup;
   month!: number;
@@ -282,6 +279,16 @@ export class ReporteMensualComponent implements OnInit {
       this.version,
       this.financeSummary,
     );
+  }
+
+  /** El reporte anual se ofrece con enero seleccionado (el select entrega texto) */
+  get showAnnualReport(): boolean {
+    return Number(this.dateForm.value.month) === 1;
+  }
+
+  /** En enero se revisa el año que acaba de cerrar */
+  get annualReportYear(): number {
+    return Number(this.dateForm.value.year) - 1;
   }
 
   onCloseAgregarDatos(guardado: boolean) {

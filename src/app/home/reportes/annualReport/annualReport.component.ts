@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ApiRequest } from 'src/app/shared/constants';
 import { AnnualReport, ApiResponse } from 'src/app/shared/models';
@@ -21,7 +22,7 @@ import packageJson from '../../../../../package.json';
 export class AnnualReportComponent implements OnInit {
   readonly currentYear = new Date().getFullYear();
   yearList: number[] = [];
-  /** Año del selector: se abre en el que acaba de cerrar */
+  /** Año del selector: el que pide la URL (`?anio=`) o el último cerrado */
   selectedYear = this.currentYear - 1;
   /** Año del reporte en pantalla (null: todavía no hay) */
   reportYear: number | null = null;
@@ -32,12 +33,17 @@ export class AnnualReportComponent implements OnInit {
     private readonly spinner: NgxSpinnerService,
     private readonly apiService: ApiService,
     private readonly pdfGenerator: PdfGeneratorService,
+    private readonly route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
     this.titleService.setTitle('Reporte anual');
     for (let year = 2023; year <= this.currentYear; year++) {
       this.yearList.push(year);
+    }
+    const requested = Number(this.route.snapshot.queryParamMap.get('anio'));
+    if (this.yearList.includes(requested)) {
+      this.selectedYear = requested;
     }
     this.loadReport();
   }

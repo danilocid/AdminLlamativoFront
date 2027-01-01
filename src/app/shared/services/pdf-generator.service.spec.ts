@@ -24,6 +24,7 @@ describe('PdfGeneratorService', () => {
         count: 1, total: 1000, cost: 0, extraCosts: 0, profit: 0,
         netProfit: 0, margin: 0, averageTicket: 1000,
       },
+      taxesPaid: 100,
       documents: [{ id: 39, name: 'Boleta', count: 1, total: 1000 }],
       purchases: { count: 0, total: 0, cost: 0 },
       receptions: { count: 0, units: 0, netCost: 0, totalCost: 0 },

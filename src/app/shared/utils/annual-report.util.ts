@@ -26,10 +26,6 @@ export interface AnnualSection {
   rows: AnnualRow[];
 }
 
-/** El reporte anual solo se ofrece en enero, para revisar el año que cerró */
-export const isAnnualReportAvailable = (today = new Date()): boolean =>
-  today.getMonth() === 0;
-
 const EMPTY = '—';
 
 const money = new Intl.NumberFormat('es-CL', {
@@ -95,7 +91,7 @@ const uniqueBy = <T>(items: T[], key: (item: T) => string): T[] => {
 /** Tablas de resumen del reporte anual (sin detalle de documentos) */
 export function buildAnnualSections(report: AnnualReport): AnnualSection[] {
   const { years } = report;
-  const pick = (value: (y: AnnualReportYear) => number) => years.map(value);
+  const pick = <T>(value: (y: AnnualReportYear) => T) => years.map(value);
   const section = (
     title: string,
     rows: AnnualRow[],
@@ -113,6 +109,7 @@ export function buildAnnualSections(report: AnnualReport): AnnualSection[] {
       row('Ventas', pick((y) => y.sales.total), 'money'),
       row('Costo', pick((y) => y.sales.cost), 'money'),
       row('Costo Extra', pick((y) => y.sales.extraCosts), 'money'),
+      row('Impuestos Pagados', pick((y) => y.taxesPaid), 'money'),
       row('Ganancia Neta', pick((y) => y.sales.netProfit), 'money', {
         bold: true,
       }),

@@ -1,7 +1,6 @@
-import { Router, RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 import { ReporteMensualComponent } from './reporteMensual/reporteMensual.component';
-import { inject, NgModule } from '@angular/core';
-import { isAnnualReportAvailable } from 'src/app/shared/utils/annual-report.util';
+import { NgModule } from '@angular/core';
 import { AnnualReportComponent } from './annualReport/annualReport.component';
 import { TipoDatosRepotesComponent } from './tipoDatosRepotes/tipoDatosRepotes.component';
 
@@ -13,11 +12,6 @@ const routes: Routes = [
   {
     path: 'anual',
     component: AnnualReportComponent,
-    // Fuera de enero, la dirección directa lleva al reporte mensual
-    canActivate: [
-      () =>
-        isAnnualReportAvailable() || inject(Router).parseUrl('/reportes'),
-    ],
   },
   {
     path: 'tipos-datos',
