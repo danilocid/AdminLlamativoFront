@@ -39,70 +39,73 @@
               placeholder="Buscar venta por número de documento, cliente..."
               [(ngModel)]="search"
               (keyup.enter)="onSearch()"
-            />
-            <div class="input-group-append">
-              <button class="btn btn-outline-secondary" type="button" (click)="onSearch()">
-                <i class="fas fa-search"></i>
-              </button>
+              />
+              <div class="input-group-append">
+                <button class="btn btn-outline-secondary" type="button" (click)="onSearch()">
+                  <i class="fas fa-search"></i>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Lista de ventas -->
-        <div class="table-responsive">
-          <table class="table table-sm table-hover">
-            <thead class="thead-light">
-              <tr>
-                <th></th>
-                <th>#</th>
-                <th>Fecha</th>
-                <th>Cliente</th>
-                <th>Documento</th>
-                <th class="text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                *ngFor="let venta of ventas"
-                (click)="seleccionar(venta.id)"
-                [class.table-primary]="ventaSeleccionada === venta.id"
-                style="cursor: pointer"
-              >
-                <td>
-                  <i
-                    class="fas"
-                    [ngClass]="ventaSeleccionada === venta.id ? 'fa-check-circle text-primary' : 'fa-circle text-muted'"
-                  ></i>
-                </td>
-                <td>{{ venta.id }}</td>
-                <td>{{ formatDate(venta.fecha) }}</td>
-                <td>{{ venta.cliente?.nombre || venta.nombre || '-' }}</td>
-                <td>{{ venta.tipo_documento?.tipo }} {{ venta.documento }}</td>
-                <td class="text-right">{{ formatCurrency(venta.monto_neto + venta.monto_imp) }}</td>
-              </tr>
-              <tr *ngIf="ventas.length === 0 && !searching">
-                <td colspan="6" class="text-center text-muted py-3">
-                  No hay ventas disponibles
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <!-- Lista de ventas -->
+          <div class="table-responsive">
+            <table class="table table-sm table-hover">
+              <thead class="thead-light">
+                <tr>
+                  <th></th>
+                  <th>#</th>
+                  <th>Fecha</th>
+                  <th>Cliente</th>
+                  <th>Documento</th>
+                  <th class="text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (venta of ventas; track venta) {
+                  <tr
+                    (click)="seleccionar(venta.id)"
+                    [class.table-primary]="ventaSeleccionada === venta.id"
+                    style="cursor: pointer"
+                    >
+                    <td>
+                      <i
+                        class="fas"
+                        [ngClass]="ventaSeleccionada === venta.id ? 'fa-check-circle text-primary' : 'fa-circle text-muted'"
+                      ></i>
+                    </td>
+                    <td>{{ venta.id }}</td>
+                    <td>{{ formatDate(venta.fecha) }}</td>
+                    <td>{{ venta.cliente?.nombre || venta.nombre || '-' }}</td>
+                    <td>{{ venta.tipo_documento?.tipo }} {{ venta.documento }}</td>
+                    <td class="text-right">{{ formatCurrency(venta.monto_neto + venta.monto_imp) }}</td>
+                  </tr>
+                }
+                @if (ventas.length === 0 && !searching) {
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-3">
+                      No hay ventas disponibles
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="cerrar()" [disabled]="procesando">
-          Cancelar
-        </button>
-        <button
-          type="button"
-          class="btn btn-warning"
-          (click)="vincular()"
-          [disabled]="procesando || !ventaSeleccionada"
-        >
-          <i class="fas" [ngClass]="procesando ? 'fa-spinner fa-spin' : 'fa-link'"></i>
-          {{ procesando ? 'Vinculando...' : 'Vincular venta' }}
-        </button>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrar()" [disabled]="procesando">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-warning"
+            (click)="vincular()"
+            [disabled]="procesando || !ventaSeleccionada"
+            >
+            <i class="fas" [ngClass]="procesando ? 'fa-spinner fa-spin' : 'fa-link'"></i>
+            {{ procesando ? 'Vinculando...' : 'Vincular venta' }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
-</div>

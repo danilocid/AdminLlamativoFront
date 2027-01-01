@@ -37,17 +37,19 @@
       <div class="card-header">
         <h4 class="card-title">Listado de cuentas</h4>
         <div class="card-tools">
-          <div class="custom-control custom-switch d-inline-block mr-3" *ngIf="hasInactive">
-            <input
-              type="checkbox"
-              class="custom-control-input"
-              id="show-inactive"
-              [(ngModel)]="showInactive"
-            />
-            <label class="custom-control-label" for="show-inactive">
-              Ver inactivas
-            </label>
-          </div>
+          @if (hasInactive) {
+            <div class="custom-control custom-switch d-inline-block mr-3">
+              <input
+                type="checkbox"
+                class="custom-control-input"
+                id="show-inactive"
+                [(ngModel)]="showInactive"
+                />
+              <label class="custom-control-label" for="show-inactive">
+                Ver inactivas
+              </label>
+            </div>
+          }
           <button class="btn btn-primary btn-sm" (click)="newAccount()">
             <i class="fas fa-plus"></i> Nueva cuenta
           </button>
@@ -66,64 +68,74 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let a of visibleAccounts" [class.text-muted]="!a.activa">
-                <td>
-                  <i [class]="icon(a.tipo)" class="mr-2"></i>
-                  <a href="javascript:void(0)" (click)="viewMovements(a)">{{ a.nombre }}</a>
-                  <span class="badge badge-secondary ml-2" *ngIf="!a.activa">Inactiva</span>
-                  <div class="small text-muted" *ngIf="a.observaciones">
-                    {{ a.observaciones }}
-                  </div>
-                </td>
-                <td>{{ typeLabel(a.tipo) }}</td>
-                <td class="text-right">
-                  ${{ a.saldo_inicial | number: '1.0-0' }}
-                  <div class="small text-muted">al {{ displayDate(a.fecha_saldo_inicial) }}</div>
-                </td>
-                <td
-                  class="text-right font-weight-bold"
-                  [class.text-danger]="(a.balance ?? 0) < 0"
-                >
-                  ${{ a.balance ?? 0 | number: '1.0-0' }}
-                </td>
-                <td class="text-right text-nowrap">
-                  <button
-                    class="btn btn-sm btn-outline-secondary mr-1"
-                    title="Ver movimientos"
-                    (click)="viewMovements(a)"
-                  >
-                    <i class="fas fa-list"></i>
-                  </button>
-                  <button
-                    class="btn btn-sm btn-outline-success mr-1"
-                    title="Registrar ingreso"
-                    *ngIf="a.activa"
-                    (click)="newMovement('ingreso', a.id)"
-                  >
-                    <i class="fas fa-arrow-down"></i>
-                  </button>
-                  <button
-                    class="btn btn-sm btn-outline-danger mr-1"
-                    title="Registrar egreso"
-                    *ngIf="a.activa"
-                    (click)="newMovement('egreso', a.id)"
-                  >
-                    <i class="fas fa-arrow-up"></i>
-                  </button>
-                  <button
-                    class="btn btn-sm btn-outline-primary"
-                    title="Editar cuenta"
-                    (click)="editAccount(a)"
-                  >
-                    <i class="fas fa-edit"></i>
-                  </button>
-                </td>
-              </tr>
-              <tr *ngIf="visibleAccounts.length === 0">
-                <td colspan="5" class="text-center text-muted">
-                  No hay cuentas registradas
-                </td>
-              </tr>
+              @for (a of visibleAccounts; track a) {
+                <tr [class.text-muted]="!a.activa">
+                  <td>
+                    <i [class]="icon(a.tipo)" class="mr-2"></i>
+                    <a href="javascript:void(0)" (click)="viewMovements(a)">{{ a.nombre }}</a>
+                    @if (!a.activa) {
+                      <span class="badge badge-secondary ml-2">Inactiva</span>
+                    }
+                    @if (a.observaciones) {
+                      <div class="small text-muted">
+                        {{ a.observaciones }}
+                      </div>
+                    }
+                  </td>
+                  <td>{{ typeLabel(a.tipo) }}</td>
+                  <td class="text-right">
+                    ${{ a.saldo_inicial | number: '1.0-0' }}
+                    <div class="small text-muted">al {{ displayDate(a.fecha_saldo_inicial) }}</div>
+                  </td>
+                  <td
+                    class="text-right font-weight-bold"
+                    [class.text-danger]="(a.balance ?? 0) < 0"
+                    >
+                    ${{ a.balance ?? 0 | number: '1.0-0' }}
+                  </td>
+                  <td class="text-right text-nowrap">
+                    <button
+                      class="btn btn-sm btn-outline-secondary mr-1"
+                      title="Ver movimientos"
+                      (click)="viewMovements(a)"
+                      >
+                      <i class="fas fa-list"></i>
+                    </button>
+                    @if (a.activa) {
+                      <button
+                        class="btn btn-sm btn-outline-success mr-1"
+                        title="Registrar ingreso"
+                        (click)="newMovement('ingreso', a.id)"
+                        >
+                        <i class="fas fa-arrow-down"></i>
+                      </button>
+                    }
+                    @if (a.activa) {
+                      <button
+                        class="btn btn-sm btn-outline-danger mr-1"
+                        title="Registrar egreso"
+                        (click)="newMovement('egreso', a.id)"
+                        >
+                        <i class="fas fa-arrow-up"></i>
+                      </button>
+                    }
+                    <button
+                      class="btn btn-sm btn-outline-primary"
+                      title="Editar cuenta"
+                      (click)="editAccount(a)"
+                      >
+                      <i class="fas fa-edit"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+              @if (visibleAccounts.length === 0) {
+                <tr>
+                  <td colspan="5" class="text-center text-muted">
+                    No hay cuentas registradas
+                  </td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>

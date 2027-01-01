@@ -11,7 +11,7 @@
           type="button"
           class="btn btn-secondary float-sm-right"
           (click)="volver()"
-        >
+          >
           <i class="fas fa-arrow-left mr-1"></i>Volver atrás
         </button>
       </div>
@@ -30,21 +30,22 @@
 
       <div class="card-body">
         <div class="row">
-          <div class="col" *ngIf="movimiento !== undefined">
-            <p>Id: {{ movimiento.id }}</p>
-
-            <p>Costo Neto: ${{ movimiento.costo_neto | number }}</p>
-            <p>
-              Costo Imp: $
-              {{ movimiento.costo_imp | number: "1.0-0" }}
-            </p>
-            <p>
-              Costo Total: $
-              {{
+          @if (movimiento !== undefined) {
+            <div class="col">
+              <p>Id: {{ movimiento.id }}</p>
+              <p>Costo Neto: ${{ movimiento.costo_neto | number }}</p>
+              <p>
+                Costo Imp: $
+                {{ movimiento.costo_imp | number: "1.0-0" }}
+              </p>
+              <p>
+                Costo Total: $
+                {{
                 movimiento.costo_neto + movimiento.costo_imp | number: "1.0-0"
-              }}
-            </p>
-          </div>
+                }}
+              </p>
+            </div>
+          }
           <div class="col">
             <p>observaciones: {{ movimiento.observaciones }}</p>
             <p>

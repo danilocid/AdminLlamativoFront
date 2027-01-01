@@ -56,7 +56,8 @@ module.exports = tseslint.config(
       ...angular.configs.templateRecommended,
     ],
     rules: {
-      '@angular-eslint/template/prefer-control-flow': 'off',
+      // *ngIf, *ngFor y *ngSwitch estan deprecados desde Angular 20
+      '@angular-eslint/template/prefer-control-flow': 'error',
     },
   },
 );

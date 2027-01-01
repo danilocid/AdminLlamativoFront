@@ -11,7 +11,7 @@
           type="button"
           class="btn btn-secondary float-sm-right"
           (click)="volver()"
-        >
+          >
           <i class="fas fa-arrow-left mr-1"></i>Volver atrás
         </button>
       </div>
@@ -34,7 +34,7 @@
           (submit)="onSubmit()"
           method="post"
           action=""
-        >
+          >
           <div class="form-group col-lg-4">
             <label for="rut">RUT</label>
             <input
@@ -47,10 +47,12 @@
               placeholder="RUT"
               formControlName="rut"
               required
-            />
-            <div *ngIf="isValidField('rut')" class="invalid-feedback">
-              El RUT es requerido
-            </div>
+              />
+            @if (isValidField('rut')) {
+              <div class="invalid-feedback">
+                El RUT es requerido
+              </div>
+            }
           </div>
           <div class="form-group col-lg-4">
             <label for="nombre">Nombre - Razon social</label>
@@ -63,10 +65,12 @@
               placeholder="nombre"
               formControlName="nombre"
               required
-            />
-            <div *ngIf="isValidField('nombre')" class="invalid-feedback">
-              El nombre es requerido
-            </div>
+              />
+            @if (isValidField('nombre')) {
+              <div class="invalid-feedback">
+                El nombre es requerido
+              </div>
+            }
           </div>
 
           <div class="form-group col-lg-4">
@@ -80,10 +84,12 @@
               placeholder="Giro"
               formControlName="giro"
               required
-            />
-            <div *ngIf="isValidField('giro')" class="invalid-feedback">
-              El giro es requerido
-            </div>
+              />
+            @if (isValidField('giro')) {
+              <div class="invalid-feedback">
+                El giro es requerido
+              </div>
+            }
           </div>
           <div class="form-group col-lg-4">
             <label for="direccion">Direccion</label>
@@ -96,10 +102,12 @@
               placeholder="Direccion"
               formControlName="direccion"
               required
-            />
-            <div *ngIf="isValidField('direccion')" class="invalid-feedback">
-              La direccion es requerida
-            </div>
+              />
+            @if (isValidField('direccion')) {
+              <div class="invalid-feedback">
+                La direccion es requerida
+              </div>
+            }
           </div>
           <div class="form-group col-lg-4">
             <label for="region">Region</label>
@@ -112,9 +120,11 @@
               required
               (change)="onChangeRegion()"
             ></ng-select>
-            <div *ngIf="isValidField('region')" class="invalid-feedback">
-              La region es requerida
-            </div>
+            @if (isValidField('region')) {
+              <div class="invalid-feedback">
+                La region es requerida
+              </div>
+            }
           </div>
           <div class="form-group col-lg-4">
             <label for="comuna">Comuna</label>
@@ -126,9 +136,11 @@
               placeholder="Seleccione"
               required
             ></ng-select>
-            <div *ngIf="isValidField('comuna')" class="invalid-feedback">
-              La comuna es requerida
-            </div>
+            @if (isValidField('comuna')) {
+              <div class="invalid-feedback">
+                La comuna es requerida
+              </div>
+            }
           </div>
           <div class="form-group col-lg-4">
             <label for="">Tipo</label>
@@ -149,10 +161,12 @@
               placeholder="Mail"
               formControlName="mail"
               required
-            />
-            <div *ngIf="isValidField('mail')" class="invalid-feedback">
-              El mail es requerido
-            </div>
+              />
+            @if (isValidField('mail')) {
+              <div class="invalid-feedback">
+                El mail es requerido
+              </div>
+            }
           </div>
           <div class="form-group col-lg-4">
             <label for="telefono">Telefono</label>
@@ -166,10 +180,12 @@
               formControlName="telefono"
               maxlength="9"
               required
-            />
-            <div *ngIf="isValidField('telefono')" class="invalid-feedback">
-              El telefono es requerido
-            </div>
+              />
+            @if (isValidField('telefono')) {
+              <div class="invalid-feedback">
+                El telefono es requerido
+              </div>
+            }
           </div>
 
           <div class="form-group col-lg-4">

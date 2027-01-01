@@ -6,7 +6,7 @@
   aria-modal="true"
   role="dialog"
   style="background: rgba(37, 37, 37, 0.5); backdrop-filter: blur(2px)"
->
+  >
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -23,41 +23,47 @@
 
       <div class="modal-body">
         <form [formGroup]="form" (ngSubmit)="save()">
-          <div class="alert alert-light border" *ngIf="movement?.venta_id">
-            Es el cobro de la venta #{{ movement?.venta_id }}: su tipo y su monto
-            no se pueden cambiar.
-          </div>
-          <div class="alert alert-light border" *ngIf="movement?.venta_ml_id">
-            Es la liberación de una venta de Mercado Libre: su tipo no se puede
-            cambiar.
-          </div>
+          @if (movement?.venta_id) {
+            <div class="alert alert-light border">
+              Es el cobro de la venta #{{ movement?.venta_id }}: su tipo y su monto
+              no se pueden cambiar.
+            </div>
+          }
+          @if (movement?.venta_ml_id) {
+            <div class="alert alert-light border">
+              Es la liberación de una venta de Mercado Libre: su tipo no se puede
+              cambiar.
+            </div>
+          }
 
           <div class="form-group">
-            <div class="btn-group btn-group-toggle w-100" *ngIf="!movement?.venta_id && !movement?.venta_ml_id">
-              <label
-                class="btn"
-                [ngClass]="type === 'ingreso' ? 'btn-success' : 'btn-outline-success'"
-              >
-                <input type="radio" formControlName="tipo" value="ingreso" />
-                <i class="fas fa-arrow-down"></i> Ingreso
-              </label>
-              <label
-                class="btn"
-                [ngClass]="type === 'egreso' ? 'btn-danger' : 'btn-outline-danger'"
-              >
-                <input type="radio" formControlName="tipo" value="egreso" />
-                <i class="fas fa-arrow-up"></i> Egreso
-              </label>
-              <label
-                class="btn"
+            @if (!movement?.venta_id && !movement?.venta_ml_id) {
+              <div class="btn-group btn-group-toggle w-100">
+                <label
+                  class="btn"
+                  [ngClass]="type === 'ingreso' ? 'btn-success' : 'btn-outline-success'"
+                  >
+                  <input type="radio" formControlName="tipo" value="ingreso" />
+                  <i class="fas fa-arrow-down"></i> Ingreso
+                </label>
+                <label
+                  class="btn"
+                  [ngClass]="type === 'egreso' ? 'btn-danger' : 'btn-outline-danger'"
+                  >
+                  <input type="radio" formControlName="tipo" value="egreso" />
+                  <i class="fas fa-arrow-up"></i> Egreso
+                </label>
+                <label
+                  class="btn"
                 [ngClass]="
                   type === 'transferencia' ? 'btn-info' : 'btn-outline-info'
                 "
-              >
-                <input type="radio" formControlName="tipo" value="transferencia" />
-                <i class="fas fa-exchange-alt"></i> Transferencia
-              </label>
-            </div>
+                  >
+                  <input type="radio" formControlName="tipo" value="transferencia" />
+                  <i class="fas fa-exchange-alt"></i> Transferencia
+                </label>
+              </div>
+            }
           </div>
 
           <div class="form-group">
@@ -69,41 +75,51 @@
               class="form-control"
               formControlName="cuenta_id"
               [class.is-invalid]="isInvalid('cuenta_id')"
-            >
+              >
               <option [ngValue]="null" disabled>Seleccione una cuenta</option>
-              <option *ngFor="let a of availableAccounts" [ngValue]="a.id">
-                {{ a.nombre }}
-              </option>
+              @for (a of availableAccounts; track a) {
+                <option [ngValue]="a.id">
+                  {{ a.nombre }}
+                </option>
+              }
             </select>
           </div>
 
-          <div class="form-group" *ngIf="isTransfer">
-            <label for="movement-destination">Hacia la cuenta *</label>
-            <select
-              id="movement-destination"
-              class="form-control"
-              formControlName="cuenta_destino_id"
-            >
-              <option [ngValue]="null" disabled>Seleccione una cuenta</option>
-              <option *ngFor="let a of availableAccounts" [ngValue]="a.id">
-                {{ a.nombre }}
-              </option>
-            </select>
-          </div>
+          @if (isTransfer) {
+            <div class="form-group">
+              <label for="movement-destination">Hacia la cuenta *</label>
+              <select
+                id="movement-destination"
+                class="form-control"
+                formControlName="cuenta_destino_id"
+                >
+                <option [ngValue]="null" disabled>Seleccione una cuenta</option>
+                @for (a of availableAccounts; track a) {
+                  <option [ngValue]="a.id">
+                    {{ a.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+          }
 
-          <div class="form-group" *ngIf="!isTransfer">
-            <label for="movement-category">Categoría</label>
-            <select
-              id="movement-category"
-              class="form-control"
-              formControlName="categoria_id"
-            >
-              <option [ngValue]="null">Sin categoría</option>
-              <option *ngFor="let c of categoriesForType" [ngValue]="c.id">
-                {{ c.nombre }}
-              </option>
-            </select>
-          </div>
+          @if (!isTransfer) {
+            <div class="form-group">
+              <label for="movement-category">Categoría</label>
+              <select
+                id="movement-category"
+                class="form-control"
+                formControlName="categoria_id"
+                >
+                <option [ngValue]="null">Sin categoría</option>
+                @for (c of categoriesForType; track c) {
+                  <option [ngValue]="c.id">
+                    {{ c.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+          }
 
           <div class="form-row">
             <div class="form-group col-md-6">
@@ -114,7 +130,7 @@
                 class="form-control"
                 formControlName="fecha"
                 [class.is-invalid]="isInvalid('fecha')"
-              />
+                />
             </div>
             <div class="form-group col-md-6">
               <label for="movement-amount">Monto *</label>
@@ -127,7 +143,7 @@
                 [readonly]="!!movement?.venta_id"
                 formControlName="monto"
                 [class.is-invalid]="isInvalid('monto')"
-              />
+                />
               <div class="invalid-feedback">El monto debe ser mayor a 0.</div>
             </div>
           </div>
@@ -139,7 +155,7 @@
               class="form-control"
               formControlName="descripcion"
               placeholder="Ej: Arriendo bodega enero"
-            />
+              />
           </div>
 
           <div class="text-center">

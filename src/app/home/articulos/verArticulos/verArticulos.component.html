@@ -11,7 +11,7 @@
           type="button"
           class="btn btn-secondary float-sm-right"
           (click)="volver()"
-        >
+          >
           <i class="fas fa-arrow-left mr-1"></i>Volver atrás
         </button>
       </div>
@@ -39,7 +39,7 @@
             <button
               class="btn btn-success"
               routerLink="/articulos/editar/{{ producto.id }}"
-            >
+              >
               Editar articulo <i class="fas fa-edit"></i>
             </button>
           </div>
@@ -63,21 +63,29 @@
             <p>
               Costo Total: $
               {{
-                producto.costo_neto + producto.costo_imp
-                  | currency: "CLP" : "" : "1.0-0"
+              producto.costo_neto + producto.costo_imp
+              | currency: "CLP" : "" : "1.0-0"
               }}
             </p>
           </div>
           <div class="col">
             <p>Descripcion: {{ producto.descripcion }}</p>
-            <p *ngIf="producto.activo">Estado: activo</p>
-            <p *ngIf="!producto.activo">Estado: inactivo</p>
-            <p *ngIf="producto.deprecado" class="text-warning">
-              ⚠️ Producto deprecado
-            </p>
-            <p *ngIf="!producto.deprecado" class="text-success">
-              ✅ Producto vigente
-            </p>
+            @if (producto.activo) {
+              <p>Estado: activo</p>
+            }
+            @if (!producto.activo) {
+              <p>Estado: inactivo</p>
+            }
+            @if (producto.deprecado) {
+              <p class="text-warning">
+                ⚠️ Producto deprecado
+              </p>
+            }
+            @if (!producto.deprecado) {
+              <p class="text-success">
+                ✅ Producto vigente
+              </p>
+            }
             <p>Stock: {{ producto.stock }}</p>
             <p>
               PVP Neto: $
@@ -90,23 +98,27 @@
             <p>
               PVP Total: $
               {{
-                producto.venta_neto + producto.venta_imp
-                  | currency: "CLP" : "" : "1.0-0"
+              producto.venta_neto + producto.venta_imp
+              | currency: "CLP" : "" : "1.0-0"
               }}
             </p>
           </div>
           <div class="col">
-            <p *ngIf="producto.publicado">
-              Publicado
-              <a
-                href="{{ producto.enlace_ml }}"
-                target="_blank"
-                class="me-1 text-success pointer"
-              >
-                <i class="fas fa-eye p-1"></i>
-              </a>
-            </p>
-            <p *ngIf="!producto.publicado">No publicado</p>
+            @if (producto.publicado) {
+              <p>
+                Publicado
+                <a
+                  href="{{ producto.enlace_ml }}"
+                  target="_blank"
+                  class="me-1 text-success pointer"
+                  >
+                  <i class="fas fa-eye p-1"></i>
+                </a>
+              </p>
+            }
+            @if (!producto.publicado) {
+              <p>No publicado</p>
+            }
             <p>
               Id ML:
               {{ producto.id_ml ? producto.id_ml : "Sin Id MercadoLibre" }}
@@ -114,22 +126,26 @@
             <p>
               Variante ML:
               {{
-                producto.id_variante_ml
-                  ? producto.id_variante_ml
-                  : "Sin variante MercadoLibre"
+              producto.id_variante_ml
+              ? producto.id_variante_ml
+              : "Sin variante MercadoLibre"
               }}
             </p>
-            <p *ngIf="producto.publicado_ps">
-              Publicado Prestashop
-              <a
-                href="{{ producto.enlace_ps }}"
-                target="_blank"
-                class="me-1 text-success pointer"
-              >
-                <i class="fas fa-eye p-1"></i>
-              </a>
-            </p>
-            <p *ngIf="!producto.publicado_ps">No publicado Prestashop</p>
+            @if (producto.publicado_ps) {
+              <p>
+                Publicado Prestashop
+                <a
+                  href="{{ producto.enlace_ps }}"
+                  target="_blank"
+                  class="me-1 text-success pointer"
+                  >
+                  <i class="fas fa-eye p-1"></i>
+                </a>
+              </p>
+            }
+            @if (!producto.publicado_ps) {
+              <p>No publicado Prestashop</p>
+            }
             <p>
               Id PS:
               {{ producto.id_ps ? producto.id_ps : "Sin Id Prestashop" }}

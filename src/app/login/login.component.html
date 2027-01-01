@@ -21,16 +21,18 @@
                 class="form-control"
                 placeholder="Usuario"
                 formControlName="user"
-              />
+                />
               <div class="input-group-append">
                 <div class="input-group-text">
                   <span class="fas fa-user"></span>
                 </div>
               </div>
             </div>
-            <span *ngIf="isValid('user')" class="alert-textfadeIn">
-              * Ingrese su usuario
-            </span>
+            @if (isValid('user')) {
+              <span class="alert-textfadeIn">
+                * Ingrese su usuario
+              </span>
+            }
             <div class="input-group mb-3">
               <input
                 type="password"
@@ -38,16 +40,18 @@
                 placeholder="Contraseña"
                 formControlName="password"
                 autocomplete="on"
-              />
+                />
               <div class="input-group-append">
                 <div class="input-group-text">
                   <span class="fas fa-lock"></span>
                 </div>
               </div>
             </div>
-            <span *ngIf="isValid('password')" class="alert-textfadeIn">
-              * Ingrese su contraseña
-            </span>
+            @if (isValid('password')) {
+              <span class="alert-textfadeIn">
+                * Ingrese su contraseña
+              </span>
+            }
             <div class="row">
               <!-- /.col -->
               <div class="col-4">

@@ -25,7 +25,7 @@
           (submit)="onSubmit()"
           method="post"
           action=""
-        >
+          >
           <div class="form-group col-lg-4">
             <label for="name">Codigo interno</label>
             <input
@@ -37,10 +37,12 @@
               placeholder="Codigo interno"
               formControlName="internalCode"
               required
-            />
-            <div *ngIf="isValidField('internalCode')" class="invalid-feedback">
-              El codigo interno es requerido
-            </div>
+              />
+            @if (isValidField('internalCode')) {
+              <div class="invalid-feedback">
+                El codigo interno es requerido
+              </div>
+            }
           </div>
 
           <div class="form-group col-lg-4">
@@ -54,10 +56,12 @@
               maxlength="13"
               placeholder="Codigo de barras"
               formControlName="barCode"
-            />
-            <div *ngIf="isValidField('barCode')" class="invalid-feedback">
-              El código de barras no puede tener más de 13 caracteres
-            </div>
+              />
+            @if (isValidField('barCode')) {
+              <div class="invalid-feedback">
+                El código de barras no puede tener más de 13 caracteres
+              </div>
+            }
           </div>
 
           <div class="form-group col-lg-4">
@@ -71,10 +75,12 @@
               name="description"
               placeholder="Descripcion"
               required
-            />
-            <div *ngIf="isValidField('description')" class="invalid-feedback">
-              Ingresa una descripcion
-            </div>
+              />
+            @if (isValidField('description')) {
+              <div class="invalid-feedback">
+                Ingresa una descripcion
+              </div>
+            }
           </div>
           <div class="form-group row" style="padding-left: 10px">
             <div class="form-group col-lg-1 col-sm-4">
@@ -91,10 +97,12 @@
                 required
                 ((keyup))="updateCostoTotal()"
                 (change)="updateCostoTotal()"
-              />
-              <div *ngIf="isValidField('netCost')" class="invalid-feedback">
-                Ingresa costo neto
-              </div>
+                />
+              @if (isValidField('netCost')) {
+                <div class="invalid-feedback">
+                  Ingresa costo neto
+                </div>
+              }
             </div>
             <div class="form-group col-lg-1 col-sm-4">
               <label for="name">Costo IMP</label>
@@ -108,10 +116,12 @@
                 name="taxCost"
                 placeholder="Costo imp"
                 required
-              />
-              <div *ngIf="isValidField('taxCost')" class="invalid-feedback">
-                El costo con impuesto es requerido
-              </div>
+                />
+              @if (isValidField('taxCost')) {
+                <div class="invalid-feedback">
+                  El costo con impuesto es requerido
+                </div>
+              }
             </div>
             <div class="form-group col-lg-1 col-sm-4">
               <label for="name">Costo total</label>
@@ -125,10 +135,12 @@
                 placeholder="Costo total"
                 required
                 (change)="updateCostoNeto()"
-              />
-              <div *ngIf="isValidField('costo_total')" class="invalid-feedback">
-                Ingresa costo total
-              </div>
+                />
+              @if (isValidField('costo_total')) {
+                <div class="invalid-feedback">
+                  Ingresa costo total
+                </div>
+              }
             </div>
           </div>
           <div class="form-group row" style="padding-left: 10px">
@@ -145,10 +157,12 @@
                 required
                 ((keyup))="updateVentaTotal()"
                 (change)="updateVentaTotal()"
-              />
-              <div *ngIf="isValidField('netSale')" class="invalid-feedback">
-                Ingresa venta neto
-              </div>
+                />
+              @if (isValidField('netSale')) {
+                <div class="invalid-feedback">
+                  Ingresa venta neto
+                </div>
+              }
             </div>
             <div class="form-group col-lg-1 col-sm-4">
               <label for="name">Venta IMP</label>
@@ -162,10 +176,12 @@
                 name="taxSale"
                 placeholder="Venta imp"
                 required
-              />
-              <div *ngIf="isValidField('taxSale')" class="invalid-feedback">
-                La venta con impuesto es requerida
-              </div>
+                />
+              @if (isValidField('taxSale')) {
+                <div class="invalid-feedback">
+                  La venta con impuesto es requerida
+                </div>
+              }
             </div>
             <div class="form-group col-lg-1 col-sm-4">
               <label for="name">Venta total</label>
@@ -179,10 +195,12 @@
                 placeholder="Venta total"
                 required
                 (change)="updateVentaNeto()"
-              />
-              <div *ngIf="isValidField('venta_total')" class="invalid-feedback">
-                Ingresa venta total
-              </div>
+                />
+              @if (isValidField('venta_total')) {
+                <div class="invalid-feedback">
+                  Ingresa venta total
+                </div>
+              }
             </div>
           </div>
           <div class="form-group col-lg-2 col-sm-6">
@@ -197,10 +215,12 @@
               name="stockMin"
               placeholder="Stock critico"
               required
-            />
-            <div *ngIf="isValidField('stockMin')" class="invalid-feedback">
-              Ingresa stock critico
-            </div>
+              />
+            @if (isValidField('stockMin')) {
+              <div class="invalid-feedback">
+                Ingresa stock critico
+              </div>
+            }
           </div>
           <div class="form-group col-lg-2 col-sm-6">
             <label for="name">Activo</label>
@@ -211,13 +231,15 @@
               id="active"
               name="active"
               required
-            >
+              >
               <option value="1">Si</option>
               <option value="0">No</option>
             </select>
-            <div *ngIf="isValidField('active')" class="invalid-feedback">
-              Selecciona si el producto está activo
-            </div>
+            @if (isValidField('active')) {
+              <div class="invalid-feedback">
+                Selecciona si el producto está activo
+              </div>
+            }
           </div>
           <div class="form-group col-lg-2 col-sm-6">
             <label for="name">Deprecado</label>
@@ -228,13 +250,15 @@
               id="deprecado"
               name="deprecado"
               required
-            >
+              >
               <option value="0">No</option>
               <option value="1">Si</option>
             </select>
-            <div *ngIf="isValidField('deprecado')" class="invalid-feedback">
-              Selecciona si el producto está deprecado
-            </div>
+            @if (isValidField('deprecado')) {
+              <div class="invalid-feedback">
+                Selecciona si el producto está deprecado
+              </div>
+            }
           </div>
           <div class="form-group col-lg-2 col-sm-6">
             <label for="name">Publicado MercadoLibre</label>
@@ -245,13 +269,15 @@
               id="publicado"
               name="publicado"
               required
-            >
+              >
               <option value="1">Si</option>
               <option value="0">No</option>
             </select>
-            <div *ngIf="isValidField('publicado')" class="invalid-feedback">
-              Selecciona si está publicado en MercadoLibre
-            </div>
+            @if (isValidField('publicado')) {
+              <div class="invalid-feedback">
+                Selecciona si está publicado en MercadoLibre
+              </div>
+            }
           </div>
           <div class="form-group col-lg-2 col-sm-6">
             <label for="name">Enlace MercadoLibre</label>
@@ -264,10 +290,12 @@
               min="1"
               name="enlace_ml"
               placeholder="Enlace MercadoLibre"
-            />
-            <div *ngIf="isValidField('enlace_ml')" class="invalid-feedback">
-              Ingresa enlace de la publicacion
-            </div>
+              />
+            @if (isValidField('enlace_ml')) {
+              <div class="invalid-feedback">
+                Ingresa enlace de la publicacion
+              </div>
+            }
           </div>
           <div class="form-group col-lg-2 col-sm-6">
             <label for="name">Id MercadoLibre</label>
@@ -280,10 +308,12 @@
               min="1"
               name="id_ml"
               placeholder="Id MercadoLibre"
-            />
-            <div *ngIf="isValidField('id_ml')" class="invalid-feedback">
-              Ingresa id de la publicacion
-            </div>
+              />
+            @if (isValidField('id_ml')) {
+              <div class="invalid-feedback">
+                Ingresa id de la publicacion
+              </div>
+            }
           </div>
           <div class="form-group col-lg-2 col-sm-6">
             <label for="name">Variante MercadoLibre</label>
@@ -296,13 +326,14 @@
               min="1"
               name="id_variante_ml"
               placeholder="Variante MercadoLibre"
-            />
-            <div
-              *ngIf="isValidField('id_variante_ml')"
-              class="invalid-feedback"
-            >
-              Ingresa variante de la publicacion
-            </div>
+              />
+            @if (isValidField('id_variante_ml')) {
+              <div
+                class="invalid-feedback"
+                >
+                Ingresa variante de la publicacion
+              </div>
+            }
           </div>
           <div class="form-group col-lg-2 col-sm-6">
             <label for="name">Publicado Prestashop</label>
@@ -313,13 +344,15 @@
               id="publicado_ps"
               name="publicado_ps"
               required
-            >
+              >
               <option value="1">Si</option>
               <option value="0">No</option>
             </select>
-            <div *ngIf="isValidField('publicado_ps')" class="invalid-feedback">
-              Selecciona si está publicado en Prestashop
-            </div>
+            @if (isValidField('publicado_ps')) {
+              <div class="invalid-feedback">
+                Selecciona si está publicado en Prestashop
+              </div>
+            }
           </div>
           <div class="form-group col-lg-2 col-sm-6">
             <label for="name">Enlace Prestashop</label>
@@ -332,10 +365,12 @@
               min="1"
               name="enlace_ps"
               placeholder="Enlace Prestashop"
-            />
-            <div *ngIf="isValidField('enlace_ps')" class="invalid-feedback">
-              Ingresa enlace de la publicacion
-            </div>
+              />
+            @if (isValidField('enlace_ps')) {
+              <div class="invalid-feedback">
+                Ingresa enlace de la publicacion
+              </div>
+            }
           </div>
           <div class="form-group col-lg-2 col-sm-6">
             <label for="name">Id Prestashop</label>
@@ -348,10 +383,12 @@
               min="1"
               name="id_ps"
               placeholder="Id Prestashop"
-            />
-            <div *ngIf="isValidField('id_ps')" class="invalid-feedback">
-              Ingresa id de la publicacion
-            </div>
+              />
+            @if (isValidField('id_ps')) {
+              <div class="invalid-feedback">
+                Ingresa id de la publicacion
+              </div>
+            }
           </div>
           <div class="form-group col-lg-4">
             <button type="submit" class="btn btn-primary">Guardar</button>

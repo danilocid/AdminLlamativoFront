@@ -27,31 +27,35 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let m of paymentMethods">
-                <td class="align-middle">{{ m.name }}</td>
-                <td>
-                  <select
-                    class="form-control form-control-sm"
-                    [attr.aria-label]="'Cuenta para ' + m.name"
-                    [(ngModel)]="selected[m.id]"
-                  >
-                    <option [ngValue]="null">Sin cobro automático</option>
-                    <option *ngFor="let a of accounts" [ngValue]="a.id">
-                      {{ a.nombre }}
-                    </option>
-                  </select>
-                </td>
-                <td class="text-right">
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-success"
-                    [disabled]="!hasChanged(m)"
-                    (click)="save(m)"
-                  >
-                    Guardar
-                  </button>
-                </td>
-              </tr>
+              @for (m of paymentMethods; track m) {
+                <tr>
+                  <td class="align-middle">{{ m.name }}</td>
+                  <td>
+                    <select
+                      class="form-control form-control-sm"
+                      [attr.aria-label]="'Cuenta para ' + m.name"
+                      [(ngModel)]="selected[m.id]"
+                      >
+                      <option [ngValue]="null">Sin cobro automático</option>
+                      @for (a of accounts; track a) {
+                        <option [ngValue]="a.id">
+                          {{ a.nombre }}
+                        </option>
+                      }
+                    </select>
+                  </td>
+                  <td class="text-right">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-success"
+                      [disabled]="!hasChanged(m)"
+                      (click)="save(m)"
+                      >
+                      Guardar
+                    </button>
+                  </td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>

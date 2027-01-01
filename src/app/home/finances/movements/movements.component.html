@@ -32,9 +32,11 @@
               <label for="filter-account">Cuenta</label>
               <select id="filter-account" class="form-control" name="account" [(ngModel)]="filters.account">
                 <option [ngValue]="null">Todas</option>
-                <option *ngFor="let a of accounts" [ngValue]="a.id">
-                  {{ a.nombre }}{{ a.activa ? '' : ' (inactiva)' }}
-                </option>
+                @for (a of accounts; track a) {
+                  <option [ngValue]="a.id">
+                    {{ a.nombre }}{{ a.activa ? '' : ' (inactiva)' }}
+                  </option>
+                }
               </select>
             </div>
             <div class="form-group col-md-2">
@@ -54,11 +56,13 @@
                 name="category"
                 [(ngModel)]="filters.category"
                 [disabled]="filters.type === 'transferencia'"
-              >
+                >
                 <option [ngValue]="null">Todas</option>
-                <option *ngFor="let c of filterCategories" [ngValue]="c.id">
-                  {{ c.nombre }} ({{ c.tipo }})
-                </option>
+                @for (c of filterCategories; track c) {
+                  <option [ngValue]="c.id">
+                    {{ c.nombre }} ({{ c.tipo }})
+                  </option>
+                }
               </select>
             </div>
             <div class="form-group col-md-4">
@@ -79,7 +83,7 @@
                 name="param"
                 placeholder="Buscar en la descripción"
                 [(ngModel)]="filters.param"
-              />
+                />
             </div>
             <div class="form-group col-md-auto">
               <button type="submit" class="btn btn-primary mr-2">
@@ -100,12 +104,14 @@
           {{ filteredAccount ? 'Movimientos de ' + filteredAccount.nombre : 'Todos los movimientos' }}
           <small class="text-muted ml-2">{{ rangeLabel(loadedRange) }}</small>
         </h4>
-        <div class="card-tools" *ngIf="filteredAccount">
-          Saldo actual:
-          <strong [class.text-danger]="(filteredAccount.balance ?? 0) < 0">
-            ${{ filteredAccount.balance ?? 0 | number: '1.0-0' }}
-          </strong>
-        </div>
+        @if (filteredAccount) {
+          <div class="card-tools">
+            Saldo actual:
+            <strong [class.text-danger]="(filteredAccount.balance ?? 0) < 0">
+              ${{ filteredAccount.balance ?? 0 | number: '1.0-0' }}
+            </strong>
+          </div>
+        }
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
@@ -122,89 +128,100 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let m of movements">
-                <td class="pl-3 text-nowrap">{{ displayDate(m.fecha) }}</td>
-                <td>
-                  <span
-                    class="badge"
+              @for (m of movements; track m) {
+                <tr>
+                  <td class="pl-3 text-nowrap">{{ displayDate(m.fecha) }}</td>
+                  <td>
+                    <span
+                      class="badge"
                     [ngClass]="{
                       'badge-success': m.tipo === 'ingreso',
                       'badge-danger': m.tipo === 'egreso',
                       'badge-info': m.tipo === 'transferencia'
                     }"
-                    >{{ m.tipo }}</span
-                  >
-                </td>
-                <td>
-                  {{ m.cuenta.nombre }}
-                  <ng-container *ngIf="m.cuenta_destino">
-                    <i class="fas fa-long-arrow-alt-right mx-1"></i>{{ m.cuenta_destino.nombre }}
-                  </ng-container>
-                </td>
-                <td>{{ m.categoria?.nombre ?? '' }}</td>
-                <td>
-                  <a *ngIf="saleLink(m) as link; else plainDescription" [routerLink]="link">
-                    {{ m.descripcion || 'Ver venta' }}
-                  </a>
-                  <ng-template #plainDescription>{{ m.descripcion }}</ng-template>
-                </td>
-                <td
-                  class="text-right text-nowrap font-weight-bold"
-                  [class.text-success]="sign(m) === 1"
-                  [class.text-danger]="sign(m) === -1"
-                >
-                  {{ sign(m) === 1 ? '+' : sign(m) === -1 ? '-' : '' }}${{ m.monto | number: '1.0-0' }}
-                </td>
-                <td class="text-right text-nowrap pr-3">
-                  <button class="btn btn-sm btn-outline-primary mr-1" title="Editar" (click)="editMovement(m)">
-                    <i class="fas fa-edit"></i>
-                  </button>
-                  <button
-                    class="btn btn-sm btn-outline-danger"
-                    [title]="m.deletable ? 'Eliminar' : 'Es el cobro de una venta: no se puede eliminar'"
-                    [disabled]="!m.deletable"
-                    (click)="deleteMovement(m)"
-                  >
-                    <i class="fas fa-trash"></i>
-                  </button>
-                </td>
-              </tr>
-              <tr *ngIf="!loading && movements.length === 0">
-                <td colspan="7" class="text-center text-muted py-3">
-                  No hay movimientos para los filtros elegidos
-                </td>
-              </tr>
-              <tr *ngIf="loading">
-                <td colspan="7" class="text-center text-muted py-3">
-                  <i class="fas fa-spinner fa-spin"></i> Cargando...
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                      >{{ m.tipo }}</span
+                      >
+                    </td>
+                    <td>
+                      {{ m.cuenta.nombre }}
+                      @if (m.cuenta_destino) {
+                        <i class="fas fa-long-arrow-alt-right mx-1"></i>{{ m.cuenta_destino.nombre }}
+                      }
+                    </td>
+                    <td>{{ m.categoria?.nombre ?? '' }}</td>
+                    <td>
+                      @if (saleLink(m); as link) {
+                        <a [routerLink]="link">
+                          {{ m.descripcion || 'Ver venta' }}
+                        </a>
+                      } @else {
+                        {{ m.descripcion }}
+                      }
+                    </td>
+                    <td
+                      class="text-right text-nowrap font-weight-bold"
+                      [class.text-success]="sign(m) === 1"
+                      [class.text-danger]="sign(m) === -1"
+                      >
+                      {{ sign(m) === 1 ? '+' : sign(m) === -1 ? '-' : '' }}${{ m.monto | number: '1.0-0' }}
+                    </td>
+                    <td class="text-right text-nowrap pr-3">
+                      <button class="btn btn-sm btn-outline-primary mr-1" title="Editar" (click)="editMovement(m)">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      <button
+                        class="btn btn-sm btn-outline-danger"
+                        [title]="m.deletable ? 'Eliminar' : 'Es el cobro de una venta: no se puede eliminar'"
+                        [disabled]="!m.deletable"
+                        (click)="deleteMovement(m)"
+                        >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+                @if (!loading && movements.length === 0) {
+                  <tr>
+                    <td colspan="7" class="text-center text-muted py-3">
+                      No hay movimientos para los filtros elegidos
+                    </td>
+                  </tr>
+                }
+                @if (loading) {
+                  <tr>
+                    <td colspan="7" class="text-center text-muted py-3">
+                      <i class="fas fa-spinner fa-spin"></i> Cargando...
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <div class="card-footer d-flex justify-content-between align-items-center" *ngIf="total > pageSize">
-        <small class="text-muted">{{ total }} movimientos</small>
-        <ngb-pagination
-          class="mb-0"
-          [collectionSize]="total"
-          [pageSize]="pageSize"
-          [page]="page"
-          [maxSize]="5"
-          [rotate]="true"
-          [boundaryLinks]="true"
-          size="sm"
-          (pageChange)="changePage($event)"
-        ></ngb-pagination>
+        @if (total > pageSize) {
+          <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">{{ total }} movimientos</small>
+            <ngb-pagination
+              class="mb-0"
+              [collectionSize]="total"
+              [pageSize]="pageSize"
+              [page]="page"
+              [maxSize]="5"
+              [rotate]="true"
+              [boundaryLinks]="true"
+              size="sm"
+              (pageChange)="changePage($event)"
+            ></ngb-pagination>
+          </div>
+        }
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<app-movement-form
-  [show]="showForm"
-  [movement]="editedMovement"
-  [initialType]="newMovementType"
-  [initialAccount]="filters.account"
-  (closed)="onFormClosed($event)"
-></app-movement-form>
+  <app-movement-form
+    [show]="showForm"
+    [movement]="editedMovement"
+    [initialType]="newMovementType"
+    [initialAccount]="filters.account"
+    (closed)="onFormClosed($event)"
+  ></app-movement-form>

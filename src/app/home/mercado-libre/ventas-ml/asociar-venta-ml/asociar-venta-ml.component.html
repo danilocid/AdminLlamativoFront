@@ -56,31 +56,31 @@
                   formControlName="numero_documento"
                   min="1"
                   required
-                />
+                  />
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group">
-                <label>Cliente *</label>
-                <ng-select
-                  formControlName="id_cliente"
-                  [items]="clients"
-                  bindValue="rut"
-                  placeholder="Seleccione"
-                  required
-                >
-                  <ng-template ng-label-tmp let-item="item">
-                    {{ item.nombre }} - {{ item.rut }}
-                  </ng-template>
-                  <ng-template ng-option-tmp let-item="item">
-                    {{ item.nombre }} - {{ item.rut }}
-                  </ng-template>
-                </ng-select>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Cliente *</label>
+                  <ng-select
+                    formControlName="id_cliente"
+                    [items]="clients"
+                    bindValue="rut"
+                    placeholder="Seleccione"
+                    required
+                    >
+                    <ng-template ng-label-tmp let-item="item">
+                      {{ item.nombre }} - {{ item.rut }}
+                    </ng-template>
+                    <ng-template ng-option-tmp let-item="item">
+                      {{ item.nombre }} - {{ item.rut }}
+                    </ng-template>
+                  </ng-select>
+                </div>
               </div>
-            </div>
               <div class="col-md-6">
                 <div class="form-group">
                   <label>Medio de pago *</label>
@@ -95,51 +95,55 @@
                   ></ng-select>
                 </div>
               </div>
-          </div>
-        </form>
+            </div>
+          </form>
 
-        <!-- Productos sin SKU -->
-        <div *ngIf="productosSinSku.length > 0" class="mt-3">
-          <div class="alert alert-warning">
-            <i class="fas fa-exclamation-triangle mr-1"></i>
-            Hay {{ productosSinSku.length }} producto(s) sin SKU. Seleccione el producto correspondiente en el sistema.
-          </div>
-          <div class="card card-outline card-warning" *ngFor="let prod of productosSinSku; let i = index">
-            <div class="card-header">
-              <h6 class="card-title mb-0">
-                <i class="fas fa-box mr-1"></i>{{ prod.titulo }}
-                <span class="text-muted ml-2">- {{ prod.cantidad }} x {{ formatCurrency(prod.precio) }}</span>
-              </h6>
+          <!-- Productos sin SKU -->
+          @if (productosSinSku.length > 0) {
+            <div class="mt-3">
+              <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle mr-1"></i>
+                Hay {{ productosSinSku.length }} producto(s) sin SKU. Seleccione el producto correspondiente en el sistema.
+              </div>
+              @for (prod of productosSinSku; track prod; let i = $index) {
+                <div class="card card-outline card-warning">
+                  <div class="card-header">
+                    <h6 class="card-title mb-0">
+                      <i class="fas fa-box mr-1"></i>{{ prod.titulo }}
+                      <span class="text-muted ml-2">- {{ prod.cantidad }} x {{ formatCurrency(prod.precio) }}</span>
+                    </h6>
+                  </div>
+                  <div class="card-body p-2">
+                    <ng-select
+                      [items]="systemProducts"
+                      bindLabel="descripcion"
+                      bindValue="id"
+                      placeholder="Buscar producto..."
+                      [ngModel]="productoMapping[prod.titulo]"
+                      (ngModelChange)="onProductSelect(prod.titulo, $event)"
+                      >
+                      <ng-template ng-label-tmp let-item="item">
+                        {{ item.descripcion }} (Stock: {{ item.stock }})
+                      </ng-template>
+                      <ng-template ng-option-tmp let-item="item">
+                        {{ item.descripcion }} (Stock: {{ item.stock }})
+                      </ng-template>
+                    </ng-select>
+                  </div>
+                </div>
+              }
             </div>
-            <div class="card-body p-2">
-              <ng-select
-                [items]="systemProducts"
-                bindLabel="descripcion"
-                bindValue="id"
-                placeholder="Buscar producto..."
-                [ngModel]="productoMapping[prod.titulo]"
-                (ngModelChange)="onProductSelect(prod.titulo, $event)"
-              >
-                <ng-template ng-label-tmp let-item="item">
-                  {{ item.descripcion }} (Stock: {{ item.stock }})
-                </ng-template>
-                <ng-template ng-option-tmp let-item="item">
-                  {{ item.descripcion }} (Stock: {{ item.stock }})
-                </ng-template>
-              </ng-select>
-            </div>
-          </div>
+          }
         </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="cerrar()" [disabled]="procesando">
-          Cancelar
-        </button>
-        <button type="button" class="btn btn-info" (click)="asociar()" [disabled]="procesando">
-          <i class="fas" [ngClass]="procesando ? 'fa-spinner fa-spin' : 'fa-link'"></i>
-          {{ procesando ? 'Asociando...' : 'Asociar venta' }}
-        </button>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrar()" [disabled]="procesando">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-info" (click)="asociar()" [disabled]="procesando">
+            <i class="fas" [ngClass]="procesando ? 'fa-spinner fa-spin' : 'fa-link'"></i>
+            {{ procesando ? 'Asociando...' : 'Asociar venta' }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
-</div>

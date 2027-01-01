@@ -6,7 +6,7 @@
   aria-modal="true"
   role="dialog"
   style="background: rgba(37, 37, 37, 0.5); backdrop-filter: blur(2px)"
->
+  >
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -31,16 +31,18 @@
               formControlName="nombre"
               placeholder="Ej: BancoEstado, Fondo mutuo"
               [class.is-invalid]="isInvalid('nombre')"
-            />
+              />
             <div class="invalid-feedback">Indica un nombre.</div>
           </div>
 
           <div class="form-group">
             <label for="account-type">Tipo *</label>
             <select id="account-type" class="form-control" formControlName="tipo">
-              <option *ngFor="let t of accountTypes" [value]="t.value">
-                {{ t.label }}
-              </option>
+              @for (t of accountTypes; track t) {
+                <option [value]="t.value">
+                  {{ t.label }}
+                </option>
+              }
             </select>
           </div>
 
@@ -54,7 +56,7 @@
                 class="form-control"
                 formControlName="saldo_inicial"
                 [class.is-invalid]="isInvalid('saldo_inicial')"
-              />
+                />
             </div>
             <div class="form-group col-md-6">
               <label for="account-date">Saldo al día *</label>
@@ -64,7 +66,7 @@
                 class="form-control"
                 formControlName="fecha_saldo_inicial"
                 [class.is-invalid]="isInvalid('fecha_saldo_inicial')"
-              />
+                />
             </div>
           </div>
           <small class="form-text text-muted mb-3">
@@ -88,7 +90,7 @@
               type="checkbox"
               class="form-check-input"
               formControlName="activa"
-            />
+              />
             <label class="form-check-label" for="account-active">
               Activa (las cuentas inactivas no reciben movimientos nuevos)
             </label>

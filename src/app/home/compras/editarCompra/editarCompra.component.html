@@ -15,7 +15,7 @@
     background: rgba(37, 37, 37, 0.5);
     backdrop-filter: blur(2px);
   "
->
+  >
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -38,108 +38,115 @@
           <div class="form-group">
             <label for="tipo">Tipo de compra</label>
             <select class="form-control" formControlName="tipo">
-              <option *ngFor="let item of tiposCompra" value="{{ +item.id }}">
-                {{ item.tipo_compra }}
-              </option>
+              @for (item of tiposCompra; track item) {
+                <option value="{{ +item.id }}">
+                  {{ item.tipo_compra }}
+                </option>
+              }
             </select>
-            <span for="" class="invalid-feedback" *ngIf="isValidField('tipo')"
-              >El tipo de compra es requerido</span
-            >
-          </div>
-          <div class="form-group">
-            <label for="monto_total"> Monto total </label>
-            <input
-              type="number"
-              class="form-control"
-              formControlName="monto_total"
-              placeholder="Monto total"
-              readonly
-            />
-            <span
-              for=""
-              class="invalid-feedback"
-              *ngIf="isValidField('monto_total')"
-              >El monto total es requerido</span
-            >
-          </div>
-          <div class="form-group">
-            <label for="monto_total"> Costo total </label>
-            <input
-              type="number"
-              class="form-control"
-              formControlName="costo_total"
-              placeholder="Costo total"
-            />
-            <span
-              for=""
-              class="invalid-feedback"
-              *ngIf="isValidField('costo_total')"
-              >El costo total es requerido</span
-            >
-          </div>
-          <div class="form-group">
-            <label for="observaciones"> Observaciones </label>
-            <textarea
-              class="form-control"
-              formControlName="observaciones"
-              placeholder="Observaciones"
-            ></textarea>
+            @if (isValidField('tipo')) {
+              <span for="" class="invalid-feedback"
+                >El tipo de compra es requerido</span
+                >
+              }
+            </div>
+            <div class="form-group">
+              <label for="monto_total"> Monto total </label>
+              <input
+                type="number"
+                class="form-control"
+                formControlName="monto_total"
+                placeholder="Monto total"
+                readonly
+                />
+                @if (isValidField('monto_total')) {
+                  <span
+                    for=""
+                    class="invalid-feedback"
+                    >El monto total es requerido</span
+                    >
+                }
+              </div>
+              <div class="form-group">
+                <label for="monto_total"> Costo total </label>
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="costo_total"
+                  placeholder="Costo total"
+                  />
+                  @if (isValidField('costo_total')) {
+                    <span
+                      for=""
+                      class="invalid-feedback"
+                      >El costo total es requerido</span
+                      >
+                  }
+                </div>
+                <div class="form-group">
+                  <label for="observaciones"> Observaciones </label>
+                  <textarea
+                    class="form-control"
+                    formControlName="observaciones"
+                    placeholder="Observaciones"
+                  ></textarea>
 
-            <span
-              for=""
-              class="invalid-feedback"
-              *ngIf="isValidField('observaciones')"
-              >Las observaciones son requeridas</span
-            >
-          </div>
-          <div
-            class="row"
-            style="justify-content: center; text-align: center; display: flex"
-          >
-            <button
-              class="btn btn-success"
-              type="submit"
-              style="margin-right: 25px"
-            >
-              Guardar
-            </button>
-            <button class="btn btn-danger" (click)="cerrarModal()">
-              Cancelar
-            </button>
-          </div>
-        </form>
+                  @if (isValidField('observaciones')) {
+                    <span
+                      for=""
+                      class="invalid-feedback"
+                      >Las observaciones son requeridas</span
+                      >
+                    }
+                  </div>
+                  <div
+                    class="row"
+                    style="justify-content: center; text-align: center; display: flex"
+                    >
+                    <button
+                      class="btn btn-success"
+                      type="submit"
+                      style="margin-right: 25px"
+                      >
+                      Guardar
+                    </button>
+                    <button class="btn btn-danger" (click)="cerrarModal()">
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
 
-        <div id="resumen-compra-print" class="print-summary">
-          <div class="summary-header">
-            <h4>Resumen de Compra</h4>
+                <div id="resumen-compra-print" class="print-summary">
+                  <div class="summary-header">
+                    <h4>Resumen de Compra</h4>
+                  </div>
+                  <table class="summary-table">
+                    <tr>
+                      <td class="summary-label">ID</td>
+                      <td class="summary-value">{{ compra?.id }}</td>
+                    </tr>
+                    <tr>
+                      <td class="summary-label">Tipo</td>
+                      <td class="summary-value">{{ compra?.tipo_compra?.tipo_compra }}</td>
+                    </tr>
+                    <tr>
+                      <td class="summary-label">Costo Total</td>
+                      <td class="summary-value">{{ (compra ? compra.costo_neto_documento + compra.costo_imp_documento : 0) | number:'1.0-0' }}</td>
+                    </tr>
+                    <tr>
+                      <td class="summary-label">Observaciones</td>
+                      <td class="summary-value">{{ compra?.observaciones }}</td>
+                    </tr>
+                  </table>
+                  <div class="print-date">Fecha de impresión: {{ today | date:'dd/MM/yyyy HH:mm' }}</div>
+                </div>
+
+                <div class="no-print text-right mt-3">
+                  <button class="btn btn-outline-secondary btn-sm" (click)="printSummary()">
+                    <i class="fas fa-print"></i> Imprimir resumen
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-          <table class="summary-table">
-            <tr>
-              <td class="summary-label">ID</td>
-              <td class="summary-value">{{ compra?.id }}</td>
-            </tr>
-            <tr>
-              <td class="summary-label">Tipo</td>
-              <td class="summary-value">{{ compra?.tipo_compra?.tipo_compra }}</td>
-            </tr>
-            <tr>
-              <td class="summary-label">Costo Total</td>
-              <td class="summary-value">{{ (compra ? compra.costo_neto_documento + compra.costo_imp_documento : 0) | number:'1.0-0' }}</td>
-            </tr>
-            <tr>
-              <td class="summary-label">Observaciones</td>
-              <td class="summary-value">{{ compra?.observaciones }}</td>
-            </tr>
-          </table>
-          <div class="print-date">Fecha de impresión: {{ today | date:'dd/MM/yyyy HH:mm' }}</div>
         </div>
-
-        <div class="no-print text-right mt-3">
-          <button class="btn btn-outline-secondary btn-sm" (click)="printSummary()">
-            <i class="fas fa-print"></i> Imprimir resumen
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>

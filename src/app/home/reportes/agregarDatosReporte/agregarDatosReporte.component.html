@@ -15,7 +15,7 @@
     background: rgba(37, 37, 37, 0.5);
     backdrop-filter: blur(2px);
   "
->
+  >
   <div class="modal-dialog modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
@@ -35,29 +35,32 @@
       <div class="modal-body">
         <h4>{{ monthNames[month] }} - {{ year }}</h4>
         <form [formGroup]="tipoDatoForm" (ngSubmit)="submit()">
-          <div class="form-group" *ngFor="let item of results">
-            <label for="tipo">{{ item.dato }}</label>
-            <input
-              class="form-control"
-              [type]="formDataType(item)"
-              [formControlName]="item.id"
-            />
-            <span
-              for=""
-              class="invalid-feedback"
-              *ngIf="isValidField(item.id.toString())"
-              >{{ item.dato }} es requerido</span
-            >
-          </div>
-        </form>
-      </div>
+          @for (item of results; track item) {
+            <div class="form-group">
+              <label for="tipo">{{ item.dato }}</label>
+              <input
+                class="form-control"
+                [type]="formDataType(item)"
+                [formControlName]="item.id"
+                />
+              @if (isValidField(item.id.toString())) {
+                <span
+                  for=""
+                  class="invalid-feedback"
+                  >{{ item.dato }} es requerido</span
+                  >
+                }
+              </div>
+            }
+          </form>
+        </div>
 
-      <div class="modal-footer">
-        <button class="btn btn-success" (click)="submit()" type="submit">
-          Guardar
-        </button>
-        <button class="btn btn-danger" (click)="cerrarModal()">Cancelar</button>
+        <div class="modal-footer">
+          <button class="btn btn-success" (click)="submit()" type="submit">
+            Guardar
+          </button>
+          <button class="btn btn-danger" (click)="cerrarModal()">Cancelar</button>
+        </div>
       </div>
     </div>
   </div>
-</div>

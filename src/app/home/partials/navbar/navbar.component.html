@@ -22,31 +22,35 @@
         }}</span>
       </a>
       <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-        <ng-container *ngFor="let notification of notifications">
+        @for (notification of notifications; track notification) {
           <a
             class="dropdown-item"
             [ngClass]="'notif-' + getColorClass(notification)"
             href="#"
             (click)="onNotificationClick($event, notification)"
             style="cursor: pointer"
-          >
+            >
             <p>
-              <i class="fas fa-envelope mr-2" *ngIf="!notification.readed"></i>
-              <i
-                class="fas fa-envelope-open mr-2"
-                *ngIf="notification.readed"
-              ></i>
+              @if (!notification.readed) {
+                <i class="fas fa-envelope mr-2"></i>
+              }
+              @if (notification.readed) {
+                <i
+                  class="fas fa-envelope-open mr-2"
+                ></i>
+              }
               {{ notification.title }}
               <!-- Ícono de enlace externo si la url es externa -->
-              <i
-                class="fas fa-external-link-alt ml-2 text-info"
-                *ngIf="
-                  notification.url &&
-                  (notification.url.startsWith('http://') ||
-                    notification.url.startsWith('https://'))
-                "
-                title="Enlace externo"
-              ></i>
+              @if (
+                notification.url &&
+                (notification.url.startsWith('http://') ||
+                notification.url.startsWith('https://'))
+                ) {
+                <i
+                  class="fas fa-external-link-alt ml-2 text-info"
+                  title="Enlace externo"
+                ></i>
+              }
             </p>
             <p>{{ notification.description }}</p>
             <!-- Texto de la notificación -->
@@ -56,13 +60,13 @@
             <br />
           </a>
           <div class="dropdown-divider"></div>
-        </ng-container>
+        }
       </div>
     </li>
     <li class="nav-item d-none d-sm-inline-block">
       <a class="nav-link" style="cursor: pointer" (click)="logout()"
         >Cerrar sesión</a
-      >
-    </li>
-  </ul>
-</nav>
+        >
+      </li>
+    </ul>
+  </nav>
